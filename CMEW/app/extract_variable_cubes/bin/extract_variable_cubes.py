@@ -27,14 +27,46 @@ logger = logging.getLogger(Path(__file__).name)
 
 
 def load_model_runs(path: Path) -> dict[str, dict[str, Any]]:
-    """Load model run metadata from a YAML file."""
+    """Load model run metadata from a YAML file.
+
+    Parameters
+    ----------
+    path : Path
+        Path to the ``model_runs.yml`` file.
+
+    Returns
+    -------
+    dict[str, dict[str, Any]]
+        Mapping of dataset name to its configuration (``activity``,
+        ``institute``, ``model_id``, ``experiment_id``, ``variant_label``).
+    """
     with open(path, "r", encoding="utf-8") as handle:
         model_runs: dict[str, dict[str, Any]] = yaml.safe_load(handle)
     return model_runs
 
 
 def retrieve_variable_list(path: Path) -> list[tuple[str, str]]:
-    """Load ``(mip, variable)`` pairs from the CDDS variables file."""
+    """Load ``(mip, variable)`` pairs from the CDDS variables file.
+
+    Each non-blank line must start with a ``mip/variable`` token, optionally
+    followed by ``:`` and further text, which is ignored.
+
+    Parameters
+    ----------
+    path : Path
+        Path to the ``variables_<dataset>.txt`` file.
+
+    Returns
+    -------
+    list[tuple[str, str]]
+        The ``(mip, variable)`` pairs in file order.
+
+    Raises
+    ------
+    ValueError
+        If a line has no ``/`` in its variable token, or if the file
+        contains no variables.
+    """
     pairs: list[tuple[str, str]] = []
     with open(path, "r", encoding="utf-8") as handle:
         for raw_line in handle:
@@ -60,7 +92,33 @@ def find_files(
     mip: str,
     variable: str,
 ) -> list[Path]:
-    """Return NetCDF files matching the dataset and variable location."""
+    """Return NetCDF files matching the dataset and variable location.
+
+    Files are searched for recursively beneath
+    ``<root_dir>/GCModelDev/<activity>/<institute>/<model_id>/
+    <experiment_id>/<variant_label>/<mip>/<variable>``.
+
+    Parameters
+    ----------
+    root_dir : Path
+        Root of the restructured data directory.
+    dataset_config : dict[str, Any]
+        Configuration for one dataset from ``model_runs.yml``.
+    mip : str
+        MIP table name, for example ``Amon``.
+    variable : str
+        Variable name, for example ``tas``.
+
+    Returns
+    -------
+    list[Path]
+        Sorted paths of all ``*.nc`` files found.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the directory does not exist or contains no NetCDF files.
+    """
     dataset_root = (
         root_dir
         / "GCModelDev"
@@ -94,7 +152,21 @@ def find_files(
 
 
 def cube_matches_variable(cube: Cube, variable: str) -> bool:
-    """Check whether the cube identifier matches ``variable``."""
+    """Check whether the cube identifier matches ``variable``.
+
+    Parameters
+    ----------
+    cube : Cube
+        Cube to test.
+    variable : str
+        Name to compare against the cube's ``var_name``, ``standard_name``
+        and ``long_name``.
+
+    Returns
+    -------
+    bool
+        ``True`` if any of the three names equals ``variable``.
+    """
     return (
         cube.var_name == variable
         or cube.standard_name == variable
@@ -103,7 +175,19 @@ def cube_matches_variable(cube: Cube, variable: str) -> bool:
 
 
 def cube_has_time_coordinate(cube: Cube) -> bool:
-    """Return ``True`` if ``cube`` has a single time coordinate."""
+    """Return ``True`` if ``cube`` has a time coordinate.
+
+    Parameters
+    ----------
+    cube : Cube
+        Cube to test.
+
+    Returns
+    -------
+    bool
+        ``True`` if the cube has a coordinate named ``time``, otherwise
+        ``False``.
+    """
     try:
         cube.coord("time")
     except CoordinateNotFoundError:
@@ -117,6 +201,17 @@ def sanitize_cube_for_output(cube: Cube) -> Cube:
     Some files include surface altitude as an auxiliary coordinate
     (``orog``). When written back, Iris may expose that variable as a
     separate cube on reload, which then breaks ESMValCore concatenation.
+
+    Parameters
+    ----------
+    cube : Cube
+        Cube to clean. It is not modified.
+
+    Returns
+    -------
+    Cube
+        A copy of ``cube`` with all auxiliary factories and any surface
+        altitude (``orog``) auxiliary coordinates removed.
     """
     cleaned_cube = cube.copy()
 
@@ -145,6 +240,24 @@ def pick_matching_cube(
     file_path: Path,
 ) -> Cube:
     """Pick the cube that matches a requested variable.
+
+    Cubes matching ``variable`` (see `cube_matches_variable`) are filtered to
+    those with a time coordinate. If several remain, a unique exact
+    ``var_name`` match is preferred.
+
+    Parameters
+    ----------
+    cubes : CubeList
+        Cubes loaded from ``file_path``.
+    variable : str
+        Requested variable name.
+    file_path : Path
+        File the cubes were loaded from, used in error messages.
+
+    Returns
+    -------
+    Cube
+        The unique matching cube.
 
     Raises
     ------
@@ -197,7 +310,24 @@ def pick_matching_cube(
 
 
 def overwrite_with_single_cube(file_path: Path, variable: str) -> None:
-    """Load a NetCDF file and overwrite it with the target variable cube."""
+    """Load a NetCDF file and overwrite it with the target variable cube.
+
+    The selected cube is sanitised, realised in memory and saved to a
+    temporary file, which then replaces the original file.
+
+    Parameters
+    ----------
+    file_path : Path
+        NetCDF file to rewrite in place.
+    variable : str
+        Variable whose cube should be kept.
+
+    Raises
+    ------
+    ValueError
+        If a unique matching cube with a time coordinate cannot be found
+        in the file.
+    """
     cubes = iris.load(str(file_path))
     selected_cube = pick_matching_cube(cubes, variable, file_path)
     selected_cube = sanitize_cube_for_output(selected_cube)
@@ -220,7 +350,21 @@ def overwrite_with_single_cube(file_path: Path, variable: str) -> None:
 
 
 def main() -> None:
-    """Run variable cube extraction for all datasets and variables."""
+    """Run variable cube extraction for all datasets and variables.
+
+    Reads the following environment variables: ``ROOT_RESTRUCTURED_DIR``
+    (data root), ``DATASETS_LIST_DIR`` (directory containing
+    ``model_runs.yml``) and ``CYLC_WORKFLOW_SHARE_DIR`` (whose ``etc``
+    directory holds ``variables_<dataset>.txt``). Every NetCDF file for
+    every dataset and variable is overwritten with its single variable cube.
+
+    Raises
+    ------
+    KeyError
+        If a required environment variable is not set.
+    FileNotFoundError
+        If a variables file, or the data for a variable, is missing.
+    """
     root_dir = Path(os.environ["ROOT_RESTRUCTURED_DIR"])
     model_runs_path = Path(os.environ["DATASETS_LIST_DIR"]) / "model_runs.yml"
     variables_dir = Path(os.environ["CYLC_WORKFLOW_SHARE_DIR"]) / "etc"
