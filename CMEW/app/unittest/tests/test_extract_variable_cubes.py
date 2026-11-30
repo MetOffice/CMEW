@@ -350,9 +350,7 @@ class TestOverwriteWithSingleCube:
 
         reloaded = iris.load(str(nc_path))
         assert len(reloaded) == 1
-        assert (
-            reloaded[0].var_name == "tas"
-        )  # pyright: ignore[reportAttributeAccessIssue]
+        assert reloaded[0].var_name == "tas"
 
     def test_temp_file_cleaned_up(self, tmp_path):
         nc_path = tmp_path / "test.nc"
