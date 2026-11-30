@@ -54,6 +54,7 @@ def _make_dummy_cube(
 
 class TestRetrieveVariableList:
     def test_parses_valid_lines(self, tmp_path):
+        """Valid lines are parsed into (mip, variable) pairs."""
         content = "AERmon/cdnc: cdnc\nAmon/tas: tas\n"
         p = tmp_path / "vars.txt"
         p.write_text(content)
@@ -61,6 +62,7 @@ class TestRetrieveVariableList:
         assert result == [("AERmon", "cdnc"), ("Amon", "tas")]
 
     def test_skips_empty_lines(self, tmp_path):
+        """Blank lines are ignored."""
         content = "\nAmon/tas: tas\n\n"
         p = tmp_path / "vars.txt"
         p.write_text(content)
@@ -68,6 +70,7 @@ class TestRetrieveVariableList:
         assert result == [("Amon", "tas")]
 
     def test_raises_on_malformed_token(self, tmp_path):
+        """A token without a slash raises ValueError."""
         content = "tas: no_slash_here\nAmon/tas: tas\n"
         p = tmp_path / "vars.txt"
         p.write_text(content)
@@ -75,6 +78,7 @@ class TestRetrieveVariableList:
             extract_variable_cubes.retrieve_variable_list(p)
 
     def test_raises_on_empty_file(self, tmp_path):
+        """A file with no variables raises ValueError."""
         p = tmp_path / "vars.txt"
         p.write_text("")
         with pytest.raises(ValueError, match="No variables found"):
@@ -83,6 +87,7 @@ class TestRetrieveVariableList:
 
 class TestLoadModelRuns:
     def test_loads_yaml(self, tmp_path):
+        """Model run metadata is loaded from YAML."""
         content = "u-abc:\n  activity: ESMVal\n  institute: MOHC\n"
         p = tmp_path / "model_runs.yml"
         p.write_text(content)
@@ -92,12 +97,14 @@ class TestLoadModelRuns:
 
 class TestCubeMatchesVariable:
     def test_matches_var_name(self):
+        """A cube matches on its var_name."""
         cube = _make_dummy_cube(var_name="tas")
         assert (
             extract_variable_cubes.cube_matches_variable(cube, "tas") is True
         )
 
     def test_matches_standard_name(self):
+        """A cube matches on its standard_name."""
         cube = _make_dummy_cube(var_name="x", standard_name="air_temperature")
         assert (
             extract_variable_cubes.cube_matches_variable(
@@ -107,6 +114,7 @@ class TestCubeMatchesVariable:
         )
 
     def test_matches_long_name(self):
+        """A cube matches on its long_name."""
         cube = _make_dummy_cube(
             var_name="x", standard_name=None, long_name="My Variable"
         )
@@ -116,6 +124,7 @@ class TestCubeMatchesVariable:
         )
 
     def test_no_match(self):
+        """A cube with no matching name does not match."""
         cube = _make_dummy_cube(var_name="tas")
         assert (
             extract_variable_cubes.cube_matches_variable(cube, "pr") is False
@@ -124,16 +133,19 @@ class TestCubeMatchesVariable:
 
 class TestCubeHasTimeCoordinate:
     def test_true_when_time_present(self):
+        """A cube with a time coordinate returns True."""
         cube = _make_dummy_cube(with_time=True)
         assert extract_variable_cubes.cube_has_time_coordinate(cube) is True
 
     def test_false_when_no_time(self):
+        """A cube without a time coordinate returns False."""
         cube = _make_dummy_cube(with_time=False)
         assert extract_variable_cubes.cube_has_time_coordinate(cube) is False
 
 
 class TestSanitizeCubeForOutput:
     def test_removes_orog_by_var_name(self):
+        """An aux coord with var_name orog is removed."""
         cube = _make_dummy_cube(shape=(3, 2, 2), with_time=True)
         lat = DimCoord([0.0, 1.0], standard_name="latitude", units="degrees")
         lon = DimCoord([0.0, 1.0], standard_name="longitude", units="degrees")
@@ -148,6 +160,7 @@ class TestSanitizeCubeForOutput:
         assert not any(c.var_name == "orog" for c in cleaned.aux_coords)
 
     def test_removes_surface_altitude_by_standard_name(self):
+        """An aux coord with standard_name surface_altitude is removed."""
         cube = _make_dummy_cube(shape=(3, 2, 2), with_time=True)
         lat = DimCoord([0.0, 1.0], standard_name="latitude", units="degrees")
         lon = DimCoord([0.0, 1.0], standard_name="longitude", units="degrees")
@@ -165,6 +178,7 @@ class TestSanitizeCubeForOutput:
         )
 
     def test_removes_surface_altitude_by_long_name(self):
+        """An aux coord with long_name Surface Altitude is removed."""
         cube = _make_dummy_cube(shape=(3, 2, 2), with_time=True)
         lat = DimCoord([0.0, 1.0], standard_name="latitude", units="degrees")
         lon = DimCoord([0.0, 1.0], standard_name="longitude", units="degrees")
@@ -182,6 +196,7 @@ class TestSanitizeCubeForOutput:
         )
 
     def test_leaves_unrelated_aux_coords_intact(self):
+        """Aux coords unrelated to orography are kept."""
         cube = _make_dummy_cube(shape=(3,), with_time=True)
         aux = AuxCoord(
             np.zeros(3, dtype=np.float32),
@@ -194,6 +209,7 @@ class TestSanitizeCubeForOutput:
         )
 
     def test_returns_copy_not_original(self):
+        """A new cube is returned and the input is untouched."""
         cube = _make_dummy_cube()
         cleaned = extract_variable_cubes.sanitize_cube_for_output(cube)
         assert cleaned is not cube
@@ -201,6 +217,7 @@ class TestSanitizeCubeForOutput:
 
 class TestPickMatchingCube:
     def test_returns_unique_timed_match(self):
+        """A single matching timed cube is returned."""
         cube = _make_dummy_cube(var_name="tas", with_time=True)
         result = extract_variable_cubes.pick_matching_cube(
             CubeList([cube]), "tas", Path("dummy.nc")
@@ -208,6 +225,7 @@ class TestPickMatchingCube:
         assert result is cube
 
     def test_prefers_timed_cube_over_untimed_match(self):
+        """A timed match is chosen over an untimed match."""
         timed = _make_dummy_cube(var_name="tas", with_time=True)
         untimed = _make_dummy_cube(var_name="tas", with_time=False)
         result = extract_variable_cubes.pick_matching_cube(
@@ -216,6 +234,7 @@ class TestPickMatchingCube:
         assert result is timed
 
     def test_raises_when_no_match(self):
+        """ValueError is raised if no cube matches the variable."""
         cube = _make_dummy_cube(var_name="pr", with_time=True)
         with pytest.raises(ValueError, match="Could not find"):
             extract_variable_cubes.pick_matching_cube(
@@ -223,6 +242,7 @@ class TestPickMatchingCube:
             )
 
     def test_raises_when_match_has_no_time(self):
+        """ValueError is raised if the only match has no time coordinate."""
         cube = _make_dummy_cube(var_name="tas", with_time=False)
         with pytest.raises(ValueError, match="no time coordinate"):
             extract_variable_cubes.pick_matching_cube(
@@ -230,6 +250,7 @@ class TestPickMatchingCube:
             )
 
     def test_raises_on_multiple_timed_matches_without_var_name(self):
+        """Ambiguous timed matches with no var_name match raise ValueError."""
         c1 = _make_dummy_cube(
             var_name="other", standard_name="air_temperature", with_time=True
         )
@@ -242,6 +263,7 @@ class TestPickMatchingCube:
             )
 
     def test_uses_var_name_to_disambiguate_multiple_timed_matches(self):
+        """A unique var_name match resolves multiple timed matches."""
         c1 = _make_dummy_cube(
             var_name="tas", standard_name="air_temperature", with_time=True
         )
@@ -254,6 +276,7 @@ class TestPickMatchingCube:
         assert result is c1
 
     def test_ignores_orog_cube_not_matching_variable(self):
+        """A separate orog cube is ignored when picking the variable."""
         orog = _make_dummy_cube(
             var_name="orog",
             standard_name="surface_altitude",
@@ -268,6 +291,7 @@ class TestPickMatchingCube:
 
 class TestFindFiles:
     def test_returns_sorted_nc_files(self, tmp_path):
+        """NetCDF files are returned in sorted order."""
         config = {
             "activity": "ESMVal",
             "institute": "MOHC",
@@ -295,6 +319,7 @@ class TestFindFiles:
         assert [f.name for f in result] == ["tas_a.nc", "tas_b.nc"]
 
     def test_raises_when_dir_missing(self, tmp_path):
+        """FileNotFoundError is raised if the directory is missing."""
         config = {
             "activity": "ESMVal",
             "institute": "MOHC",
@@ -308,6 +333,7 @@ class TestFindFiles:
             )
 
     def test_raises_when_dir_has_no_netcdf_files(self, tmp_path):
+        """FileNotFoundError is raised if the directory has no .nc files."""
         config = {
             "activity": "ESMVal",
             "institute": "MOHC",
@@ -333,6 +359,7 @@ class TestFindFiles:
 
 class TestOverwriteWithSingleCube:
     def test_raises_when_file_has_no_match(self, tmp_path):
+        """ValueError is raised if the file has no matching cube."""
         nc_path = tmp_path / "test.nc"
         cube = _make_dummy_cube(var_name="pr", with_time=True)
         iris.save(cube, str(nc_path))
@@ -341,6 +368,7 @@ class TestOverwriteWithSingleCube:
             extract_variable_cubes.overwrite_with_single_cube(nc_path, "tas")
 
     def test_overwrites_file_with_correct_cube(self, tmp_path):
+        """The file is rewritten to contain only the requested cube."""
         nc_path = tmp_path / "test.nc"
         tas = _make_dummy_cube(var_name="tas", with_time=True)
         pr = _make_dummy_cube(var_name="pr", with_time=False)
@@ -353,6 +381,7 @@ class TestOverwriteWithSingleCube:
         assert reloaded[0].var_name == "tas"
 
     def test_temp_file_cleaned_up(self, tmp_path):
+        """No temporary file is left after overwriting."""
         nc_path = tmp_path / "test.nc"
         cube = _make_dummy_cube(var_name="tas", with_time=True)
         iris.save(cube, str(nc_path))
