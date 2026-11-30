@@ -18,6 +18,7 @@ exclude = '''
 
 # Configure pytest.
 [tool.pytest.ini_options]
+tmp_path_retention_policy = "none"
 filterwarnings = [
     # Ignore deprecation warnings from webob, esmpy and pkg_resources:
     "ignore:'cgi' is deprecated and slated for removal in Python 3.13:DeprecationWarning",
