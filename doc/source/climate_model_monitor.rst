@@ -99,7 +99,7 @@ The test suites produce these wind fields on 17 pressure levels, while the
 default MIP tables expect 19. The branch therefore includes a local MIP-table
 override and a custom plugin at
 ``app/configure_standardise/bin/cmew_ukesm1_plugin.py``. For now, the local
-mip-tables are stored in ``/data/scratch/jonathan.lillis/mip_tables/0.0.25/``.
+mip-tables are stored in ``/data/users/jonathan.lillis/mip_tables/0.0.25/``.
 
 The plugin currently supplies the ``Amon/ua`` mapping required by the active
 recipe. The ``Amon/zg`` stream is listed as requiring a plugin extension, so

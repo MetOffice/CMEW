@@ -82,7 +82,7 @@ def test_create_request(monkeypatch):
         request_defaults,
     )
     assert actual["common"]["mip_table_dir"] == (
-        "/data/scratch/jonathan.lillis/mip_tables/0.0.25/"
+        "/data/users/jonathan.lillis/mip_tables/0.0.25/"
     )
     assert actual["common"]["root_data_dir"] == root_data_dir
     assert actual["common"]["root_proc_dir"] == root_proc_dir

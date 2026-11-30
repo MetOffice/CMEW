@@ -65,7 +65,7 @@ request_defaults = {
     "common": {
         "mode": "relaxed",
         "package": "round-1",
-        "mip_table_dir": "/data/scratch/jonathan.lillis/mip_tables/0.0.25/",
+        "mip_table_dir": "/data/users/jonathan.lillis/mip_tables/0.0.25/",
     },
     "data": {
         "mass_data_class": "crum",
