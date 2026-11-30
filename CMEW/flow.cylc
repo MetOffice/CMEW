@@ -35,7 +35,6 @@
             configure_for<recipe> => configure_standardise<recipe,dataset>
                 => standardise_model_data<dataset> => restructure_dirs
             restructure_dirs => extract_variable_cubes => run_recipe<recipe>
-                => pause_after_housekeeping
 
 
     {%- if TEST %}
@@ -177,9 +176,6 @@
             STANDARDISED_DATA_DIR = {{ STANDARDISED_DATA_DIR | default("") }}
 
     [[housekeeping]]
-
-    [[pause_after_housekeeping]]
-        script = "sleep 999999999"
 
 {% include "site/" ~ SITE ~ ".cylc" %}
 {%- if TEST or UNITTEST %}
