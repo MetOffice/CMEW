@@ -2,58 +2,94 @@
 # (C) Crown Copyright 2022-2026, Met Office.
 # The LICENSE.md file contains full licensing details.
 # flow.cylc
-{{ assert(SITE != "", "SITE must be set to something other than an empty string") }}
+{% set SITE = SITE | default("") %}
+{{ assert(
+    SITE != "",
+    "SITE must be set to something other than an empty string. Specify a site using '-O <site>', e.g. 'cylc vip -O metoffice'."
+    ) }}
 {{ assert(ESMVALTOOL_MODULE_NAME != "", "ESMVALTOOL_MODULE_NAME must be set to something other than an empty string") }}
 {% set SKIP_CDDS = SKIP_CDDS | default(false) %}
 
-{% from "scrape_ini" import list_datasets %}
-{% set datasets = list_datasets("rose-suite.conf") %}
+{% from "inc/dataset.cylc" import datasets, datasets_metadata %}
+
+{# What tool is running an area assessment, ESMValTool or AutoAssess? #}
+{% set SOURCE_ASSESSMENT_AREAS = {
+    "aerosols": "autoassess",
+    "africa": "autoassess",
+    "australia": "autoassess",
+    "enso": "autoassess",
+    "globaltrop": "autoassess",
+    "hydrocycle": "autoassess",
+    "land_surface": "autoassess",
+    "mjo": "autoassess",
+    "monsoon": "autoassess",
+    "radiation_budget": "esmvaltool",
+    "recipe_mo_model_monitor": "esmvaltool",
+    "stratosphere": "autoassess",
+    "valnote": "autoassess"} %}
+{# Create a list of area assessments for each tool based on what has been selected #}
+{% set split_areas = {"autoassess": [], "esmvaltool": []} %}
+{% for area in ASSESSMENT_AREAS %}
+    {% set tool = SOURCE_ASSESSMENT_AREAS[area] %}
+    {% do split_areas[tool].append(area) %}
+{% endfor %}
+{# Create helper booleans to indicate if area assessments for particular tools have been selected #}
+{% set AUTOASSESS = split_areas["autoassess"] | length > 0 %}
+{% set ESMVALTOOL = split_areas["esmvaltool"] | length > 0 %}
+{{ assert(
+    AUTOASSESS == True or ESMVALTOOL == True,
+    "Please select at least one assessment area. "
+    "Refer to https://metoffice.github.io/CMEW/tutorials/cloning_running_cmew/tutorial_part_4.html for details."
+    ) }}
 
 [scheduler]
     UTC mode = True
 
 [task parameters]
+    package = autoassess, cmewpy
+    evaluation_tool = autoassess, esmvaltool
     dataset = {{ datasets }}
-    # recipe = recipe_monitor_with_refs
-    recipe = recipe_mo_model_monitor
-{%- if not UNITTEST and AUTOASSESS %}
-    autoassess_area = monsoon, africa
+{%- if ESMVALTOOL %}
+    recipe = {{ split_areas["esmvaltool"] | join(",") }}
+{%- endif %}
+{%- if AUTOASSESS %}
+    autoassess_area = {{ split_areas["autoassess"] | join(",") }}
 {%- endif %}
 
 [scheduling]
     [[graph]]
         R1 = """
-{%- if UNITTEST or TEST %}
-            install_env_file => unittest
-{%- endif %}
-{%- if USE_ESMVALTOOL_BRANCH %}
-            install_env_file => get_esmval_branch => copy_datasets
-{%- endif %}
-{%- if not UNITTEST and not SKIP_CDDS %}
-            install_env_file => configure_recipe & copy_datasets
-            copy_datasets => configure_for<recipe>
-            configure_for<recipe> => configure_standardise<recipe,dataset>
-                => standardise_model_data<dataset> => restructure_dirs
-            restructure_dirs => extract_variable_cubes => run_recipe<recipe>
-
-
-    {%- if TEST %}
-            run_recipe<recipe> => compare<recipe>
-        {%- if AUTOASSESS %}
-            html_page<autoassess_area> => compare<autoassess_area>
-        {%- endif %}
-    {%- endif %}
-{%- endif %}
-{%- if SKIP_CDDS %}
-    {%- if USE_ESMVALTOOL_BRANCH %}
-            install_env_file => get_esmval_branch => copy_datasets
-    {%- endif %}
             install_env_file
-            => copy_datasets
-            => configure_for<recipe>
-            => symlink_standardised_data
-            => run_recipe<recipe>
+            => install_package<package=cmewpy>
+{%- if ESMVALTOOL %}
+{%- if USE_ESMVALTOOL_BRANCH %}
+            install_package<package=cmewpy>
+            => checkout_esmvaltool
+            => create_esmvaltool_config & centralise_evaluation_metadata
+{%- else %}
+            install_package<package=cmewpy>
+            => create_esmvaltool_config & centralise_evaluation_metadata
+{%- endif %}
+{%- if not SKIP_CDDS %}
+            centralise_evaluation_metadata
+            => update_esmvaltool_recipe<recipe>
+            => create_cdds_config<recipe,dataset>
+            => run_cdds<dataset>
+            => reorganise_data_directories<evaluation_tool=esmvaltool>
+            => extract_variable_cubes
+            create_esmvaltool_config & extract_variable_cubes
+            => run_evaluation_tool<evaluation_tool=esmvaltool><recipe>
             # => housekeeping
+{%- else %}
+            centralise_evaluation_metadata
+            => update_esmvaltool_recipe<recipe>
+            => symlink_standardised_data
+            => run_evaluation_tool<evaluation_tool=esmvaltool><recipe>
+            # => housekeeping
+{%- endif %}
+{%- if TEST %}
+            run_evaluation_tool<evaluation_tool=esmvaltool><recipe> => check_expected_outputs<recipe>
+{%- endif %}
 {%- endif %}
         """
 
@@ -69,18 +105,22 @@
             --mem = 60G
 
         [[[environment]]]
-            ESMVALTOOL_DIR=${CYLC_WORKFLOW_RUN_DIR}/lib/python/ESMValTool
+            ESMVALTOOL_DIR = ${CYLC_WORKFLOW_RUN_DIR}/lib/python/ESMValTool
             ESMVALTOOL_MODULE_NAME = {{ ESMVALTOOL_MODULE_NAME }}
             ESMVALTOOL_CONFIG_DIR = ${CYLC_WORKFLOW_SHARE_DIR}/etc/esmvaltool_config
-            USER_CONFIG_PATH = ${ESMVALTOOL_CONFIG_DIR}/config-user.yml
-            DEV_CONFIG_PATH = ${CYLC_WORKFLOW_SHARE_DIR}/etc/config-developer.yml
-            # OUTPUT_DIR = ${CYLC_WORKFLOW_SHARE_DIR}/cycle/${CYLC_TASK_CYCLE_POINT}
+            ESMVALTOOL_USER_CONFIG = config-user.yml
+            ESMVALTOOL_SITE_DATA_KEY = {{ ESMVALTOOL_SITE_DATA_KEY }}
+            ESMVALTOOL_SITE_CONFIG = data-hpc-${ESMVALTOOL_SITE_DATA_KEY}.yml
+            USER_CONFIG_PATH = ${ESMVALTOOL_CONFIG_DIR}/${ESMVALTOOL_USER_CONFIG}
+            SITE_CONFIG_PATH = ${ESMVALTOOL_CONFIG_DIR}/${ESMVALTOOL_SITE_CONFIG}
             OUTPUT_DIR = ${HOME}/esmvaltool_output
             PYTHONPATH_PREPEND = ${ESMVALTOOL_DIR}
             SHARE_DATA_CDDS = ${CYLC_WORKFLOW_SHARE_DIR}/data/cdds
             ROOT_PROC_DIR = ${SHARE_DATA_CDDS}/proc
             ROOT_DATA_DIR = ${SHARE_DATA_CDDS}/cdds_data
-            ROOT_RESTRUCTURED_DIR = ${CYLC_WORKFLOW_SHARE_DIR}/work
+            ROOT_REORGANISED_DIR = ${CYLC_WORKFLOW_SHARE_DIR}/work
+            START_YEAR = {{ START_YEAR }}
+            NUMBER_OF_YEARS = {{ NUMBER_OF_YEARS }}
 
     [[RECIPE]]
         [[[environment]]]
@@ -110,16 +150,20 @@
         [[[environment]]]
             # Directory containing dataset lists as YAML files
             DATASETS_LIST_DIR = "${CYLC_WORKFLOW_SHARE_DIR}/dataset_lists"
-            START_YEAR = {{ START_YEAR }}
-            NUMBER_OF_YEARS = {{ NUMBER_OF_YEARS }}
 
     [[install_env_file]]
         [[[environment]]]
             SITE = {{ SITE }}
 
-    [[configure_recipe]]
+    [[install_package<package>]]
         [[[environment]]]
-            CMEW_DATA_FOR_ESMVAL_DIR = ${ROOT_RESTRUCTURED_DIR}/GCModelDev
+            ROSE_TASK_APP = install_package
+            ROSE_APP_OPT_CONF_KEYS = ($CYLC_TASK_PARAM_package)
+
+{%- if ESMVALTOOL %}
+    [[create_esmvaltool_config]]
+        [[[environment]]]
+            CMEW_DATA_FOR_ESMVAL_DIR = ${ROOT_REORGANISED_DIR}/GCModelDev
             DRS_CMIP6 = {{ DRS_CMIP6 }}
             DRS_OBS4MIPS = {{ DRS_OBS4MIPS }}
             MAX_PARALLEL_TASKS = {{ MAX_PARALLEL_TASKS }}
@@ -128,27 +172,29 @@
             ROOTPATH_OBS4MIPS = {{ ROOTPATH_OBS4MIPS }}
             ESGF_DOWNLOAD_DIR = {{ ESGF_DOWNLOAD_DIR }}
 
-    [[configure_for<recipe>]]
-        inherit = None, RECIPE, MODEL_RUNS
+    [[update_esmvaltool_recipe<recipe>]]
+        inherit = RECIPE, MODEL_RUNS
         [[[environment]]]
-            ROSE_TASK_APP = configure_for
+            ROSE_TASK_APP = update_esmvaltool_recipe
 
-    [[configure_standardise<recipe,dataset>]]
+    [[create_cdds_config<recipe,dataset>]]
         inherit = STANDARDISE, RECIPE, MODEL_RUNS, DATASET
         [[[environment]]]
-            ROSE_TASK_APP = configure_standardise
+            ROSE_TASK_APP = create_cdds_config
             START_YEAR = {{ START_YEAR }}
             NUMBER_OF_YEARS = {{ NUMBER_OF_YEARS }}
             MIP_TABLE_DIR = {{ MIP_TABLE_DIR }}
 
-    [[standardise_model_data<dataset>]]
+    [[run_cdds<dataset>]]
         inherit = STANDARDISE, DATASET
         [[[environment]]]
-            ROSE_TASK_APP = standardise_model_data
+            ROSE_TASK_APP = run_cdds
 
-    [[restructure_dirs]]
+    [[reorganise_data_directories<evaluation_tool=esmvaltool>]]
         inherit = STANDARDISE
         [[[environment]]]
+            ROSE_TASK_APP = reorganise_data_directories
+            ROSE_APP_OPT_CONF_KEYS = esmvaltool
             SITE = {{ SITE }}
 
     [[extract_variable_cubes]]
@@ -156,17 +202,18 @@
         [[[environment]]]
             ROSE_TASK_APP = extract_variable_cubes
 
-    [[run_recipe<recipe>]]
-        inherit = None, COMPUTE, RECIPE
+    [[run_evaluation_tool<evaluation_tool=esmvaltool><recipe>]]
+        inherit = RECIPE
         [[[environment]]]
-            ROSE_TASK_APP = run_recipe
+            ROSE_TASK_APP = run_evaluation_tool
+            ROSE_APP_OPT_CONF_KEYS = esmvaltool
 
-    [[copy_datasets]]
+    [[centralise_evaluation_metadata]]
         inherit = MODEL_RUNS
         [[[environment]]]
-            ROSE_TASK_APP = copy_datasets
+            ROSE_TASK_APP = centralise_evaluation_metadata
 
-    [[get_esmval_branch]]
+    [[checkout_esmvaltool]]
         [[[environment]]]
             ESMVALTOOL_BRANCH = {{ ESMVALTOOL_BRANCH | default("") }}
 
@@ -174,18 +221,16 @@
         inherit = STANDARDISE
         [[[environment]]]
             STANDARDISED_DATA_DIR = {{ STANDARDISED_DATA_DIR | default("") }}
+{%- endif %}
 
     [[housekeeping]]
 
 {% include "site/" ~ SITE ~ ".cylc" %}
-{%- if TEST or UNITTEST %}
-    {% include "inc/unittest.cylc" %}
-    {%- if TEST %}
-        {% include "inc/test.cylc" %}
-    {%- endif %}
+{%- if TEST  %}
+    {% include "inc/test.cylc" %}
 {%- endif %}
 
-{%- if not UNITTEST and AUTOASSESS %}
+{%- if AUTOASSESS %}
     {% include "site/" ~ SITE ~ "_autoassess.cylc" %}
     {% include "inc/autoassess.cylc" %}
 {%- endif %}
