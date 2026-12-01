@@ -5,19 +5,21 @@
 [runtime]
     [[root]]
         platform = spice
-        execution time limit = PT5M
+        execution time limit = PT30M
         [[[directives]]]
             --wckey = CMEW
-            --mem = 1G
+            --mem = 60G
             --ntasks = {{ MAX_PARALLEL_TASKS }}
         [[[environment]]]
             INSTITUTION_ID="MOHC"
 
 {%- if ESMVALTOOL %}
+    {%- if "radiation_budget" in split_areas["esmvaltool"] %}
     [[run_evaluation_tool<evaluation_tool=esmvaltool><recipe=radiation_budget>]]
         execution time limit = PT2M
         [[[directives]]]
             --mem = 3G
+    {%- endif %}
 
     [[run_cdds<dataset>]]
         execution time limit = PT10M

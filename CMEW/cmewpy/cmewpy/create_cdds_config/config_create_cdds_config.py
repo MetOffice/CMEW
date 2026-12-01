@@ -5,24 +5,45 @@
 # Information on which streams contain variables from different MIP tables.
 streams_dict = {
     "apm": [
+        "Amon/tas",
+        "Amon/pr",
+        "Amon/ps",
+        "Amon/rtmt",
+        "Amon/rsut",
+        "Amon/rlut",
+        "Amon/vas",
+        "Amon/evspsbl",
+        "Amon/psl",
+        "AERmon/od550aer",
+        "AERmon/cdnc",
+        "AERmon/ch4",
+        "Amon/clw",
+        "Amon/clt",
         "Amon/hfls",
         "Amon/hfss",
         "Amon/rlds",
-        "Amon/rlut",
+        "Emon/rls",
         "Amon/rlutcs",
+        "Amon/rsutcs",
         "Amon/rsds",
         "Amon/rsdt",
-        "Amon/rsut",
-        "Amon/rsutcs",
-        "Amon/tas",
-        "Emon/rls",
         "Emon/rss",
+        "AERmon/co2",
+        "Lmon/nbp",
+        "Omon/fgco2",
+        "Amon/ua",
+        "Amon/zg",
+        "3hr/pr",
+        "CF3hr/pr",
     ],
     "inm": [
         "SImon/siconc",
     ],
     "onm/grid-T": [
         "Omon/tos",
+        "Omon/zos",
+        "Omon/sos",
+        "Omon/mlotst",
     ],
 }
 
@@ -44,6 +65,7 @@ request_defaults = {
     "common": {
         "mode": "relaxed",
         "package": "round-1",
+        "mip_table_dir": "/data/users/jonathan.lillis/mip_tables/0.0.25/",
     },
     "data": {
         "mass_data_class": "crum",
@@ -54,9 +76,12 @@ request_defaults = {
         "atmos_timestep": 1200,
     },
     "conversion": {
-        "mip_convert_plugin": "HadGEM3",
+        "mip_convert_plugin": "UKESM1",
+        "mip_convert_external_plugin": "cmew_ukesm1_plugin",
         "skip_archive": True,
+        "skip_qc": True,
         "cylc_args": "--no-detach -v",
+        "model_params_dir": "$HOME/model_configs/",
     },
     "netcdf_global_attributes": {
         "further_info_url": "dummy_url",

@@ -1,174 +1,151 @@
 #!/usr/bin/env python
 # (C) Crown Copyright 2024-2026, Met Office.
 # The LICENSE.md file contains full licensing details.
-"""
-Update the datasets in an ESMValTool recipe. Include:
-
-* CMEW required values
-* User configurable variables from the Rose suite configuration
-"""
-import os
-import yaml
-import sys
+"""Update datasets in an ESMValTool recipe."""
 import logging
+import os
+import sys
+from typing import Any
+
+import yaml
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout)
 filename = os.path.basename(__file__)
 logger = logging.getLogger(filename)
 
 
-def load_yaml(file_path):
-    """
-    Return the contents of the YAML file.
+def load_yaml(file_path: str) -> dict[str, Any]:
+    """Load YAML contents from ``file_path``.
 
     Parameters
     ----------
     file_path : str
-        The full path to the YAML file.
+        Path to the YAML file.
 
     Returns
     -------
-    : dict
-        The contents of the YAML file.
+    dict[str, Any]
+        The parsed YAML contents.
     """
-    logger.debug(f"Loading {file_path}")
-    with open(file_path, "r") as file_handle:
-        contents = yaml.safe_load(file_handle)
-
-    return contents
+    logger.debug("Loading %s", file_path)
+    with open(file_path, "r", encoding="utf-8") as file_handle:
+        return yaml.safe_load(file_handle)
 
 
-def remove_datasets_contents(recipe):
-    """
-    Return the contents of an ESMValTool recipe
-    with an empty ``datasets`` section.
+def remove_datasets_contents(recipe: dict[str, Any]) -> dict[str, Any]:
+    """Clear the recipe's datasets section before rebuilding it.
 
     Parameters
     ----------
-    recipe : dict
-        The contents of an ESMValTool recipe.
+    recipe : dict[str, Any]
+        Recipe contents. Modified in place.
 
     Returns
     -------
-    : dict
-        The content of an ESMValTool recipe
-        with an empty ``datasets`` section.
+    dict[str, Any]
+        The recipe with ``datasets`` set to an empty list.
     """
-    logger.debug("Emptying the 'datasets' section in the ESMValTool recipe")
+    logger.debug("Emptying the recipe datasets section")
     recipe["datasets"] = []
-
     return recipe
 
 
-def remove_additional_datasets(recipe):
-    """
-    Return the contents of an ESMValTool recipe
-    with any ``additional_datasets`` removed.
+def remove_additional_datasets(recipe: dict[str, Any]) -> dict[str, Any]:
+    """Remove additional datasets from recipe variables.
 
     Parameters
     ----------
-    recipe : dict
-        The contents of an ESMValTool recipe
-        that may have additional datasets.
+    recipe : dict[str, Any]
+        Recipe contents. Modified in place.
 
     Returns
     -------
-    : dict
-        The content of an ESMValTool recipe
-        with any ``additional_datasets`` removed.
+    dict[str, Any]
+        The recipe with ``additional_datasets`` removed from every variable
+        of every diagnostic.
     """
-    logger.debug("Removing additional datasets in the ESMValTool recipe")
-    for diagnostic in recipe["diagnostics"]:
-        for variable in recipe["diagnostics"][diagnostic]["variables"]:
-            del recipe["diagnostics"][diagnostic]["variables"][variable][
-                "additional_datasets"
-            ]
-
+    logger.debug("Removing additional datasets from the recipe")
+    for diagnostic in recipe["diagnostics"].values():
+        for variable in diagnostic["variables"].values():
+            variable.pop("additional_datasets", None)
     return recipe
 
 
-def construct_datasets_contents(datasets):
-    """
-    Return the contents of a ``datasets`` section
-    for an ESMValTool recipe.
+def construct_datasets_contents(
+    datasets: list[dict[str, dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    """Convert CMEW model metadata to ESMValTool dataset entries.
+
+    The ``calendar`` and ``suite_id`` keys are dropped. ``label_for_plots``,
+    ``model_id``, ``variant_label`` and ``experiment_id`` are renamed to
+    ``alias``, ``dataset``, ``ensemble`` and ``exp`` respectively.
 
     Parameters
     ----------
-    datasets : list of dict
-        The datasets to format for the ``datasets`` section in the form:
-        [{suite_id_1: {<dataset_1>}, {model_id_2: {<dataset_2>}, ...].
+    datasets : list[dict[str, dict[str, Any]]]
+        Groups of datasets, each mapping a dataset name to its CMEW metadata.
+        The dataset dictionaries are modified in place.
 
     Returns
     -------
-    : dict
-        The contents of a ``datasets`` sections
-        for an ESMValTool recipe.
+    list[dict[str, Any]]
+        One ESMValTool dataset entry per dataset, in input order.
     """
-    logger.debug("Constructing the contents of the ``datasets`` section")
-
-    # ESMValTool recipes expect keys to have the values on the right.
-    cmew_to_esmvaltool_key_mapping = {
+    logger.debug("Constructing ESMValTool dataset entries")
+    key_mapping = {
         "label_for_plots": "alias",
         "model_id": "dataset",
         "variant_label": "ensemble",
         "experiment_id": "exp",
     }
-
-    # Some attributes are neither needed nor wanted by ESMValTool.
     unwanted_keys = ["calendar", "suite_id"]
-
-    # Update the keys in the datasets, as appropriate.
-    datasets_for_recipe = []
-    for dataset in datasets:
-        for dataset_items in dataset.values():
+    recipe_datasets = []
+    for dataset_group in datasets:
+        for dataset in dataset_group.values():
             for key in unwanted_keys:
-                if key in dataset_items:
-                    del dataset_items[key]
-            for old_key, new_key in cmew_to_esmvaltool_key_mapping.items():
-                if old_key in dataset_items:
-                    dataset_items[new_key] = dataset_items.pop(old_key)
-            datasets_for_recipe.append(dataset_items)
-
-    return datasets_for_recipe
+                dataset.pop(key, None)
+            for old_key, new_key in key_mapping.items():
+                if old_key in dataset:
+                    dataset[new_key] = dataset.pop(old_key)
+            recipe_datasets.append(dataset)
+    return recipe_datasets
 
 
-def add_datasets_contents(recipe, datasets):
-    """
-    Return the contents of a ESMValTool recipe
-    with a complete ``datasets`` section.
+def add_datasets_contents(
+    recipe: dict[str, Any], datasets: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Set the recipe's datasets section.
 
     Parameters
     ----------
-    recipe : dict
-        The contents of an ESMValTool recipe.
-    datasets : dict
-        The datasets to be added to the ESMValTool recipe.
+    recipe : dict[str, Any]
+        Recipe contents. Modified in place.
+    datasets : list[dict[str, Any]]
+        ESMValTool dataset entries.
 
     Returns
     -------
-    : dict
-        The contents of a valid ESMValTool recipe.
+    dict[str, Any]
+        The recipe with ``datasets`` set to ``datasets``.
     """
-    # Add the datasets to the 'datasets' section
-    # of the ESMValTool recipe.
-    logger.debug("Adding the datasets to the ESMValTool recipe")
+    logger.debug("Adding datasets to the recipe")
     recipe["datasets"] = datasets
-
     return recipe
 
 
-def write_yaml(contents, target_path):
-    """
-    Write the contents to a YAML file at ``target_path``.
+def write_yaml(contents: dict[str, Any], target_path: str) -> None:
+    """Write YAML contents to ``target_path``.
+
+    The file is overwritten, using block style and sorted keys.
 
     Parameters
     ----------
-    contents : dict
-        The contents to write to the YAML file.
+    contents : dict[str, Any]
+        Contents to write.
     target_path : str
-        The full path to write the YAML file.
+        Path of the file to write.
     """
-    with open(target_path, "w") as file_handle:
+    with open(target_path, "w", encoding="utf-8") as file_handle:
         yaml.dump(
             contents,
             file_handle,
@@ -178,30 +155,27 @@ def write_yaml(contents, target_path):
 
 
 def update_recipe_file(
-    recipe_path,
-    model_runs_yml_fp,
-    cmip6_datasets_yml_fp,
-    recipe_id,
-):
-    """
-    Update the datasets in an ESMValTool recipe.
+    recipe_path: str,
+    model_runs_yml_fp: str,
+    cmip6_datasets_yml_fp: str,
+    recipe_id: str,
+) -> None:
+    """Replace recipe datasets with configured model and CMIP6 datasets.
 
-    Overwrite the original recipe content
-    with the updated recipe content.
+    The recipe is rewritten in place. For the ``correlation`` recipe the
+    ``additional_datasets`` of each variable are also removed, because the
+    datasets are now defined at the top level of the recipe.
 
     Parameters
     ----------
-    recipe_path:
-        The full path to the ESMValTool recipe.
-    model_runs_yml_fp:
-        The full path to the YAML file
-        containing details of the model datasets to include.
-    cmip6_datasets_yml_fp:
-        The full path to the YAML file
-        containing details of the CMIP6 datasets to include.
-    recipe_id:
-        The identifier that determines
-        whether additional datasets should be removed.
+    recipe_path : str
+        Path to the recipe file, which is overwritten.
+    model_runs_yml_fp : str
+        Path to the YAML file defining the model runs.
+    cmip6_datasets_yml_fp : str
+        Path to the YAML file defining the CMIP6 datasets.
+    recipe_id : str
+        Identifier of the recipe, for example ``correlation``.
     """
     recipe = load_yaml(recipe_path)
     model_runs = load_yaml(model_runs_yml_fp)
@@ -213,5 +187,4 @@ def update_recipe_file(
 
     datasets = construct_datasets_contents([model_runs, cmip6_datasets])
     recipe = add_datasets_contents(recipe, datasets)
-
     write_yaml(recipe, recipe_path)

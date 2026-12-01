@@ -7,6 +7,8 @@ Generate CDDS request configuration file.
 import configparser
 import os
 import sys
+from pathlib import Path
+
 import yaml
 import logging
 from cmewpy.create_cdds_config.config_create_cdds_config import (
@@ -136,7 +138,9 @@ def create_request(
     }
     request["common"] = {
         **defaults["common"],
-        "mip_table_dir": os.path.expanduser(mip_table_dir),
+        "mip_table_dir": os.path.expanduser(
+            defaults["common"].get("mip_table_dir", mip_table_dir)
+        ),
         "root_proc_dir": root_proc_dir,
         "root_data_dir": root_data_dir,
         "workflow_basename": (
@@ -153,6 +157,10 @@ def create_request(
     }
     request["misc"] = dict(defaults["misc"])
     request["conversion"] = dict(defaults["conversion"])
+    if request["conversion"].get("mip_convert_external_plugin"):
+        request["conversion"]["mip_convert_external_plugin_location"] = str(
+            Path(__file__).resolve().parent
+        )
     if raw_data_dir_mode == "use_saved":
         request["conversion"]["skip_extract"] = True
     request["netcdf_global_attributes"] = dict(
