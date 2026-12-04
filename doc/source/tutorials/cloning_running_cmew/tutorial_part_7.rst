@@ -18,10 +18,10 @@ On the command line, type the commands::
 This takes us to the directory for our tutorial run of |CMEW|,
 and displays the contents.
 
-All of the output is in subdirectories of the shared directory for the cycle.
+All of the output is in the ``share/outputs`` directory for the run.
 Navigate further into this directory::
 
-   cd share/cycle/1/
+   cd share/outputs/
    ls
 
 We will find two subdirectories at this level:
