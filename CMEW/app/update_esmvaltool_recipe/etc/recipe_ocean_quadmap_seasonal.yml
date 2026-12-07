@@ -76,33 +76,9 @@ preprocessors:
       target_grid: WOA
       scheme: nearest
 
-  prep_quad_map_depth_djf:
-    extract_season:
-      season: DJF
-    extract_levels:
-      levels: [100., 200., 300., 400., 500., 1000]
-      scheme: linear
-    climate_statistics:
-      operator: mean
-    regrid:
-      target_grid: WOA
-      scheme: nearest
-
   prep_quad_map_mam:
     extract_season:
       season: MAM
-    climate_statistics:
-      operator: mean
-    regrid:
-      target_grid: WOA
-      scheme: nearest
-
-  prep_quad_map_depth_mam:
-    extract_season:
-      season: MAM
-    extract_levels:
-      levels: [100., 200., 300., 400., 500., 1000]
-      scheme: linear
     climate_statistics:
       operator: mean
     regrid:
@@ -118,33 +94,9 @@ preprocessors:
       target_grid: WOA
       scheme: nearest
 
-  prep_quad_map_depth_jja:
-    extract_season:
-      season: JJA
-    extract_levels:
-      levels: [100., 200., 300., 400., 500., 1000]
-      scheme: linear
-    climate_statistics:
-      operator: mean
-    regrid:
-      target_grid: WOA
-      scheme: nearest
-
   prep_quad_map_son:
     extract_season:
       season: SON
-    climate_statistics:
-      operator: mean
-    regrid:
-      target_grid: WOA
-      scheme: nearest
-
-  prep_quad_map_depth_son:
-    extract_season:
-      season: SON
-    extract_levels:
-      levels: [100., 200., 300., 400., 500., 1000]
-      scheme: linear
     climate_statistics:
       operator: mean
     regrid:
@@ -259,11 +211,11 @@ diagnostics:
     scripts:
       Global_Ocean_map:  *Global_Ocean_map
 
-  sea_water_potential_temperature_djf:
-    description: Global DJF mean depth quad plots thetao
+  sea_surface_salinity_djf:
+    description: Global DJF mean surface quad plots sos
     variables:
-      thetao:
-        preprocessor: prep_quad_map_depth_djf
+      sos:
+        preprocessor: prep_quad_map_djf
         mip: Omon
     additional_datasets:
       - {dataset: WOA, project: OBS6, type: clim, version: 2023,
@@ -271,11 +223,11 @@ diagnostics:
     scripts:
       Global_Ocean_map:  *Global_Ocean_map
 
-  sea_water_potential_temperature_mam:
-    description: Global MAM mean depth quad plots thetao
+  sea_surface_salinity_mam:
+    description: Global MAM mean surface quad plots sos
     variables:
-      thetao:
-        preprocessor: prep_quad_map_depth_mam
+      sos:
+        preprocessor: prep_quad_map_mam
         mip: Omon
     additional_datasets:
       - {dataset: WOA, project: OBS6, type: clim, version: 2023,
@@ -283,11 +235,11 @@ diagnostics:
     scripts:
       Global_Ocean_map:  *Global_Ocean_map
 
-  sea_water_potential_temperature_jja:
-    description: Global JJA mean depth quad plots thetao
+  sea_surface_salinity_jja:
+    description: Global JJA mean surface quad plots sos
     variables:
-      thetao:
-        preprocessor: prep_quad_map_depth_jja
+      sos:
+        preprocessor: prep_quad_map_jja
         mip: Omon
     additional_datasets:
       - {dataset: WOA, project: OBS6, type: clim, version: 2023,
@@ -295,15 +247,14 @@ diagnostics:
     scripts:
       Global_Ocean_map:  *Global_Ocean_map
 
-  sea_water_potential_temperature_son:
-    description: Global SON mean depth quad plots thetao
+  sea_surface_salinity_son:
+    description: Global SON mean surface quad plots sos
     variables:
-      thetao:
-        preprocessor: prep_quad_map_depth_son
+      sos:
+        preprocessor: prep_quad_map_son
         mip: Omon
     additional_datasets:
       - {dataset: WOA, project: OBS6, type: clim, version: 2023,
          start_year: 2000, end_year: 2000, tier: 2}
     scripts:
       Global_Ocean_map:  *Global_Ocean_map
-
