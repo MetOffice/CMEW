@@ -44,9 +44,7 @@ def test_external_mapping_plugin_location(monkeypatch):
     assert request["conversion"]["mip_convert_external_plugin_location"] == (
         str(Path(create_request_file.__file__).resolve().parent)
     )
-    assert request["common"]["mip_table_dir"] == (
-        request_defaults["common"]["mip_table_dir"]
-    )
+    assert request["common"]["mip_table_dir"] == "/path/to/mip_tables"
 
 
 def test_create_request(monkeypatch):
@@ -88,9 +86,7 @@ def test_create_request(monkeypatch):
     )
     expected = {
         "common": {
-            "mip_table_dir": os.path.expanduser(
-                request_defaults["common"]["mip_table_dir"]
-            ),
+            "mip_table_dir": os.path.expanduser(mip_table_dir),
             "mode": "relaxed",
             "package": "round-1",
             "root_data_dir": root_data_dir,
