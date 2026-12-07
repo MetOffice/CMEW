@@ -7,7 +7,8 @@ Troubleshooting
 The ``extract_data`` tasks fail
 -------------------------------
 
-At the Met Office, this could be due to being logged out of MASS.
+1. At the Met Office, this could be due to being logged out of MASS.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **Confirm diagnosis:**
 ``~/cylc-run/CMEW/<run-name>/log/job/1/extract_data_<assessment_area>_<dataset>/runN/job.err``
@@ -21,7 +22,8 @@ Type ``moo login`` on the command line to be prompted to log in.
 The cdds_CMEW workflows fail
 ----------------------------
 
-At the Met Office, this could be due to being logged out of MASS.
+1. At the Met Office, this could be due to being logged out of MASS.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **Confirm diagnosis:**
 The ``run_extract_<stream>`` tasks will have failed, with
@@ -31,3 +33,17 @@ containing the line
 
 **Solution:**
 Type ``moo login`` on the command line to be prompted to log in.
+
+
+2. This could be due to the task not being allocated enough time.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Confirm diagnosis:**
+One or more of the ``run_cdds_<dataset>`` tasks will have failed, with
+``~/cylc-run/CMEW/<run-name>/log/job/1/run_cdds_<dataset>/NN/job.err``
+containing the line
+``error: *** JOB <job_number> ON <CPU ID> CANCELLED AT<date>T<time> DUE TO TIME LIMIT ***``
+
+**Solution:**
+Increase the time given for ``execution time limit`` under the heading ``[[run_cdds<dataset>]]``
+in the file ``CMEW/site/<site>.cylc``.

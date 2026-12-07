@@ -90,6 +90,7 @@ html_theme_options = {
         "sourcelink",
         "support",
         "contribute",
+        "troubleshooting",
     ],
     # https://pydata-sphinx-theme.readthedocs.io/en/stable/user_guide/navigation.html#control-how-many-navigation-levels-are-shown-by-default
     "show_nav_level": 1,
