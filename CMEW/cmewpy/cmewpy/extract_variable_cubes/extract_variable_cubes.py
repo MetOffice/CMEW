@@ -279,41 +279,27 @@ def pick_matching_cube(
         cube for cube in matching_cubes if cube_has_time_coordinate(cube)
     ]
 
-    if len(timed_matching_cubes) == 1:
-        return timed_matching_cubes[0]
+    if not timed_matching_cubes:
+        if matching_cubes:
+            raise ValueError(
+                f"Matched cube(s) for variable '{variable}' have no time "
+                f"coordinate in {file_path}"
+            )
+        raise ValueError(
+            f"Could not find a unique timed cube for variable '{variable}' "
+            f"in {file_path}"
+        )
 
     if len(timed_matching_cubes) > 1:
-        var_name_matches = [
+        timed_matching_cubes = [
             cube for cube in timed_matching_cubes if cube.var_name == variable
         ]
-        if len(var_name_matches) == 1:
-            return var_name_matches[0]
+    if len(timed_matching_cubes) != 1:
         raise ValueError(
-            "Found multiple timed cubes for variable "
-            f"'{variable}' in {file_path}"
+            f"Found multiple timed cubes for variable '{variable}' "
+            f"in {file_path}"
         )
-
-    if len(matching_cubes) == 1:
-        raise ValueError(
-            "Matched cube for variable "
-            f"'{variable}' has no time coordinate in {file_path}"
-        )
-
-    if len(matching_cubes) > 1:
-        # Prefer an exact var_name match if one unique candidate exists.
-        var_name_matches = [
-            cube for cube in matching_cubes if cube.var_name == variable
-        ]
-        if len(var_name_matches) == 1:
-            return var_name_matches[0]
-        raise ValueError(
-            f"Found multiple cubes for variable '{variable}' in {file_path}"
-        )
-
-    raise ValueError(
-        "Could not find a unique timed cube for variable "
-        f"'{variable}' in {file_path}"
-    )
+    return timed_matching_cubes[0]
 
 
 def overwrite_with_single_cube(file_path: Path, variable: str) -> None:
