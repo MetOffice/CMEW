@@ -88,9 +88,9 @@ html_theme_options = {
     "secondary_sidebar_items": [
         "page-toc",
         "sourcelink",
+        "troubleshooting",
         "support",
         "contribute",
-        "troubleshooting",
     ],
     # https://pydata-sphinx-theme.readthedocs.io/en/stable/user_guide/navigation.html#control-how-many-navigation-levels-are-shown-by-default
     "show_nav_level": 1,
