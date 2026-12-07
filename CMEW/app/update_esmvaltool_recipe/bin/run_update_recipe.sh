@@ -15,7 +15,6 @@ mkdir -p "$(dirname $RECIPE_PATH)"
 
 
 mv "$ESMVALTOOL_RECIPE_NAME" "$RECIPE_PATH"
-ls -l "$RECIPE_PATH"
 
 cmew-esmvaltool-env update_recipe_file \
   --recipe_path "$RECIPE_PATH" \
