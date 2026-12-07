@@ -7,7 +7,13 @@ set -euxo pipefail
 # update_esmvaltool_recipe Rose app. Recipes are located by searching the
 # list of ESMValTool recipes, as they may be in subfolders.
 
-ESMVALTOOL_RECIPE_PATH=$(cmew-esmvaltool-env esmvaltool recipes list | grep "$CYLC_TASK_PARAM_recipe.yml" | tail -n 1 | sed "s/^ • //" | sed 's/:.*$//') || true
+# The following one-liner locates the ESMValTool recipe path by searching the
+# list of available recipes for the one matching the CYLC_TASK_PARAM_recipe
+# variable, selecting the valid line, and removing any leading bullet points
+# and trailing colons. This is necessary to obtain the full path to the recipe
+# file in cases where it is located in a subfolder within the ESMValTool
+# recipes directory, e.g. 'monitor/recipe_monitor.yml'
+ESMVALTOOL_RECIPE_PATH=$(cmew-esmvaltool-env esmvaltool recipes list | grep "$CYLC_TASK_PARAM_recipe.yml" | tail -n 1 | sed "s/^ • //" | sed 's/:.*$//')
 cmew-esmvaltool-env esmvaltool recipes get "$ESMVALTOOL_RECIPE_PATH"
 ESMVALTOOL_RECIPE_NAME=${ESMVALTOOL_RECIPE_PATH##*/}
 
