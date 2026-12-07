@@ -7,7 +7,6 @@ set -euxo pipefail
 
 ESMVALTOOL_RECIPE_PATH=$(cmew-esmvaltool-env esmvaltool recipes list | grep "$CYLC_TASK_PARAM_recipe.yml" | tail -n 1 | sed "s/^ • //" | sed 's/:.*$//') || true
 cmew-esmvaltool-env esmvaltool recipes get "$ESMVALTOOL_RECIPE_PATH"
-pwd
 ESMVALTOOL_RECIPE_NAME=${ESMVALTOOL_RECIPE_PATH##*/}
 
 mkdir -p "$(dirname $RECIPE_PATH)"
