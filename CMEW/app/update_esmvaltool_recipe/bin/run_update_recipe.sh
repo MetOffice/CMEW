@@ -12,7 +12,6 @@ ESMVALTOOL_RECIPE_NAME=${ESMVALTOOL_RECIPE_PATH##*/}
 mkdir -p "$(dirname $RECIPE_PATH)"
 
 
-# test -n "$ESMVALTOOL_RECIPE_SRC" || { echo "Recipe source not found" >&2; exit 1; }
 mv "$ESMVALTOOL_RECIPE_NAME" "$RECIPE_PATH"
 ls -l "$RECIPE_PATH"
 
