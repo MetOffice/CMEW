@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# (C) Crown Copyright 2022-2026, Met Office.
+# The LICENSE.md file contains full licensing details.
 set -euxo pipefail
 
 # Wrapper to fetch, locate, move and update the ESMValTool recipe for the
