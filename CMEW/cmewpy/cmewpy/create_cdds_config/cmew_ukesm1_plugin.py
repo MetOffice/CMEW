@@ -1,3 +1,5 @@
+# (C) Crown Copyright 2026, Met Office.
+# The LICENSE.md file contains full licensing details.
 """UKESM1 mappings for CMEW's Amon wind extraction."""
 
 from mip_convert.configuration.python_config import ModelToMIPMappingConfig
