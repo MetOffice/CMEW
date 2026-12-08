@@ -51,14 +51,8 @@ model configuration files under ``$HOME/model_configs/``; these are not
 provided by CMEW. See ``~jonathan.lillis/model_configs/`` for an example.
 
 The CMM recipe file is currently stored in the ESMValTool branch mo_model_monitor_.
-To enable CMEW to use this branch of ESMValTool, add the following template variables
-to your ``rose-suite.conf``:
-
-.. code-block:: ini
-
-  [template variables]
-  USE_ESMVALTOOL_BRANCH=true
-  ESMVALTOOL_BRANCH="mo_model_monitor"
+To enable CMEW to use this branch of ESMValTool, set the template variables
+described in `Model-run definitions`_.
 
 
 Automatic CMIP6 reference-data downloads
@@ -92,17 +86,83 @@ not supplied by this repository.
      - ``$HOME/model_configs/`` in ``request_defaults.yml``.
      - Provide UKESM1 model configuration to the converter.
 
+Model-run definitions
+---------------------
+
+The model runs compared by the monitor are defined in the ``rose-suite.conf``
+file of your workflow. CMEW's default ``rose-suite.conf`` contains example
+dataset definitions that are not suitable for the monitor recipe, so replace the
+example ``[namelist:cmip6_datasets(1)]``, ``[namelist:model_runs(experiment)]``
+and ``[namelist:model_runs(reference)]`` sections with the following:
+
+.. code-block:: ini
+
+  [namelist:model_runs(cmm1)]
+  calendar="360_day"
+  experiment_id="amip"
+  label_for_plots="u-ds902/CH4-jules scaling"
+  model_id="UKESM1-0-LL"
+  suite_id="u-ds902"
+  variant_label="r1i1p1f1"
+  model_configuration="UKESM"
+  resolution="low"
+
+  [namelist:model_runs(reference)]
+  calendar="360_day"
+  experiment_id="amip"
+  label_for_plots="u-dr725/UKESM1p3+C7 volc+solar+CH4+GHG"
+  model_id="UKESM1-0-LL"
+  suite_id="u-dr725"
+  variant_label="r5i1p1f3"
+  model_configuration="UKESM"
+  resolution="low"
+
+No ``cmip6_datasets`` sections are needed; the CMIP6 reference datasets are
+defined in the recipe. The ``experiment_id``, ``model_id`` and
+``variant_label`` options are not described in CMEW's Rose metadata, so the
+Rose Edit GUI may report them as unknown options. This does not affect the
+workflow.
+
+In the ``[template variables]`` section of ``rose-suite.conf``, set the
+following values. The ``ESMVALTOOL_BRANCH`` setting is commented out by default
+(``!!``), so make sure it is enabled:
+
+.. code-block:: ini
+
+  [template variables]
+  ASSESSMENT_AREAS=['recipe_mo_model_monitor']
+  ESMVALTOOL_BRANCH="mo_model_monitor"
+  MAX_PARALLEL_TASKS=20
+  NUMBER_OF_YEARS=2
+  START_YEAR=3150
+  USE_ESMVALTOOL_BRANCH=true
+
+To compare other model runs, change the ``suite_id``, ``label_for_plots``,
+``model_id``, ``experiment_id`` and ``variant_label`` values, along with
+``START_YEAR`` and ``NUMBER_OF_YEARS``.
+
+
 Optional wind-variable support (``ua`` and ``zg``)
 ---------------------------------------------------
 
 The test suites produce these wind fields on 17 pressure levels, while the
-default MIP tables expect 19. The branch therefore includes a local MIP-table
-override and a custom plugin at
-``app/configure_standardise/bin/cmew_ukesm1_plugin.py``. For now, the local
-mip-tables are stored in Jonathan Lillis' data directory:
-``$DATADIR/mip_tables/0.0.25/``.
+default MIP tables expect 19. The branch therefore includes a custom plugin at
+``cmewpy/create_cdds_config/cmew_ukesm1_plugin.py``, which is enabled
+automatically by the CDDS request defaults. The MIP tables are not
+configured by this branch: you must point your workflow at a copy of the MIP
+tables that uses 17 pressure levels. For now, these are stored in Jonathan
+Lillis' data directory: ``/data/users/jonathan.lillis/mip_tables/0.0.25/``.
+
+To use them, add the following to your site configuration file,
+``opt/rose-suite-metoffice.conf``, replacing the existing ``MIP_TABLE_DIR``
+setting (``~cdds/etc/mip_tables/GCModelDev/0.0.25``):
+
+.. code-block:: ini
+
+  MIP_TABLE_DIR="/data/users/jonathan.lillis/mip_tables/0.0.25/"
 
 The plugin currently supplies the ``Amon/ua`` mapping required by the active
 recipe. The ``Amon/zg`` stream is listed as requiring a plugin extension, so
 ``zg`` support is not complete. Runs that do not request these wind variables
-do not need this local MIP-table override or custom mapping plugin.
+do not need the local MIP-table override and should keep the default
+``MIP_TABLE_DIR``.
