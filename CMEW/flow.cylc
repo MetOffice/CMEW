@@ -183,6 +183,8 @@
             START_YEAR = {{ START_YEAR }}
             NUMBER_OF_YEARS = {{ NUMBER_OF_YEARS }}
             MIP_TABLE_DIR = {{ MIP_TABLE_DIR }}
+            MIP_CONVERT_PLUGIN = "{{ MIP_CONVERT_PLUGIN | default("") }}"
+            MIP_CONVERT_EXTERNAL_PLUGIN = "{{ MIP_CONVERT_EXTERNAL_PLUGIN | default("") }}"
 
     [[run_cdds<dataset>]]
         inherit = STANDARDISE, DATASET

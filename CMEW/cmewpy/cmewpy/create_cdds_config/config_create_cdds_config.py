@@ -75,8 +75,7 @@ request_defaults = {
         "atmos_timestep": 1200,
     },
     "conversion": {
-        "mip_convert_plugin": "UKESM1",
-        "mip_convert_external_plugin": "cmew_ukesm1_plugin",
+        "mip_convert_plugin": "HadGEM3",
         "skip_archive": True,
         "skip_qc": True,
         "cylc_args": "--no-detach -v",

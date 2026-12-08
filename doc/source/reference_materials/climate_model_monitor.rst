@@ -55,17 +55,22 @@ Workflow
 CDDS configuration
 ^^^^^^^^^^^^^^^^^^
 
-* The CDDS request defaults now use the ``UKESM1`` ``mip_convert`` plugin, skip
-  the CDDS quality-control step, and read bespoke model configuration files
-  from ``$HOME/model_configs/``.
+* The CDDS request defaults now skip the CDDS quality-control step and read
+  bespoke model configuration files from ``$HOME/model_configs/``.
+* The ``mip_convert`` plugin that CDDS uses can now be set with the new
+  ``MIP_CONVERT_PLUGIN`` template variable, for example to ``UKESM1`` for
+  UKESM1 model runs. If it is not set, CMEW uses ``HadGEM3`` as before.
+* An external ``mip_convert`` plugin that extends the plugin above can now be
+  set with the new ``MIP_CONVERT_EXTERNAL_PLUGIN`` template variable. If it is
+  not set, no external plugin is used.
 * Many more variables are available to CDDS. The variables the monitor needs
   from the atmosphere (``apm``), sea-ice (``inm``) and ocean
   (``onm/grid-T``) streams have been added to the stream definitions in
   ``config_create_cdds_config.py``.
-* A custom ``mip_convert`` plugin,
-  ``cmewpy/create_cdds_config/cmew_ukesm1_plugin.py``, is enabled by the CDDS
-  request defaults. It makes the ``Amon/ua`` mapping available for model runs
-  that provide eastward wind on 17 pressure levels (see
+* A custom external ``mip_convert`` plugin,
+  ``cmewpy/create_cdds_config/cmew_ukesm1_plugin.py``, is provided. It extends
+  the ``UKESM1`` plugin and makes the ``Amon/ua`` mapping available for model
+  runs that provide eastward wind on 17 pressure levels (see
   `Optional wind-variable support`_).
 
 ESMValTool configuration
@@ -119,13 +124,16 @@ following values. The ``ESMVALTOOL_BRANCH`` setting is commented out by default
   ASSESSMENT_AREAS=['recipe_mo_model_monitor']
   ESMVALTOOL_BRANCH="mo_model_monitor"
   MAX_PARALLEL_TASKS=20
+  MIP_CONVERT_PLUGIN="UKESM1"
   NUMBER_OF_YEARS=2
   START_YEAR=3150
   USE_ESMVALTOOL_BRANCH=true
 
 ``USE_ESMVALTOOL_BRANCH`` and ``ESMVALTOOL_BRANCH`` make CMEW use the
 ESMValTool branch containing the CMM recipe. Change ``START_YEAR`` and
-``NUMBER_OF_YEARS`` to select the period to monitor.
+``NUMBER_OF_YEARS`` to select the period to monitor. ``MIP_CONVERT_PLUGIN``
+selects the ``mip_convert`` plugin that CDDS uses to standardise the model runs;
+``UKESM1`` is appropriate for the UKESM1 runs in the example.
 
 Model runs
 ^^^^^^^^^^
@@ -202,14 +210,24 @@ these tables are stored in Jonathan Lillis' data directory:
   MIP_TABLE_DIR="/data/users/jonathan.lillis/mip_tables/0.0.25/"
 
 This replaces the default value at the Met Office,
-``~cdds/etc/mip_tables/GCModelDev/0.0.25``. The custom plugin that maps ``ua``
-to the 17-level data is enabled automatically.
+``~cdds/etc/mip_tables/GCModelDev/0.0.25``.
+
+You must also enable the custom plugin that maps ``ua`` to the 17-level data
+by setting ``MIP_CONVERT_EXTERNAL_PLUGIN`` in the ``[template variables]``
+section of your ``rose-suite.conf``. This extends the plugin set by
+``MIP_CONVERT_PLUGIN``, which must be ``UKESM1``:
+
+.. code-block:: ini
+
+  [template variables]
+  MIP_CONVERT_PLUGIN="UKESM1"
+  MIP_CONVERT_EXTERNAL_PLUGIN="cmew_ukesm1_plugin"
 
 The plugin currently supplies only the ``Amon/ua`` mapping required by the
 recipe. The ``Amon/zg`` stream is listed as requiring a plugin extension, so
 ``zg`` support is not complete. Runs that do not request these wind variables
-do not need the MIP-table override and should keep the default
-``MIP_TABLE_DIR``.
+do not need the MIP-table override or the external plugin, and should keep the
+default ``MIP_TABLE_DIR`` and leave ``MIP_CONVERT_EXTERNAL_PLUGIN`` unset.
 
 Running the monitor
 ^^^^^^^^^^^^^^^^^^^

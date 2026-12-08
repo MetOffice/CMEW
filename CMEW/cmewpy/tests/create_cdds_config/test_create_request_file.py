@@ -16,7 +16,7 @@ def fake_list_streams(*args):
     return "apm inm"
 
 
-def test_external_mapping_plugin_location(monkeypatch):
+def test_configured_mip_convert_plugins(monkeypatch):
     monkeypatch.setattr(create_request_file, "list_streams", fake_list_streams)
     request = create_request_file.create_request(
         "/path/to/mip_tables",
@@ -34,7 +34,10 @@ def test_external_mapping_plugin_location(monkeypatch):
         "/path/to/data",
         "/path/to/variables.txt",
         "off",
+        "CMEW_run1",
         request_defaults,
+        mip_convert_plugin="UKESM1",
+        mip_convert_external_plugin="cmew_ukesm1_plugin",
     )
 
     assert request["conversion"]["mip_convert_plugin"] == "UKESM1"
@@ -45,6 +48,35 @@ def test_external_mapping_plugin_location(monkeypatch):
         str(Path(create_request_file.__file__).resolve().parent)
     )
     assert request["common"]["mip_table_dir"] == "/path/to/mip_tables"
+
+
+def test_default_mip_convert_plugin(monkeypatch):
+    monkeypatch.setattr(create_request_file, "list_streams", fake_list_streams)
+    request = create_request_file.create_request(
+        "/path/to/mip_tables",
+        {
+            "calendar": "360_day",
+            "experiment_id": "amip",
+            "institute": "MOHC",
+            "model_id": "UKESM1-0-LL",
+            "variant_label": "r1i1p1f1",
+            "suite_id": "u-ds902",
+            "start_year": 3150,
+            "end_year": 3159,
+        },
+        "/path/to/proc",
+        "/path/to/data",
+        "/path/to/variables.txt",
+        "off",
+        "CMEW_run1",
+        request_defaults,
+        mip_convert_plugin="",
+        mip_convert_external_plugin="",
+    )
+
+    assert request["conversion"]["mip_convert_plugin"] == "HadGEM3"
+    assert "mip_convert_external_plugin" not in request["conversion"]
+    assert "mip_convert_external_plugin_location" not in request["conversion"]
 
 
 def test_create_request(monkeypatch):
@@ -95,11 +127,7 @@ def test_create_request(monkeypatch):
         },
         "conversion": {
             "cylc_args": "--no-detach -v",
-            "mip_convert_external_plugin": "cmew_ukesm1_plugin",
-            "mip_convert_external_plugin_location": str(
-                Path(create_request_file.__file__).resolve().parent
-            ),
-            "mip_convert_plugin": "UKESM1",
+            "mip_convert_plugin": "HadGEM3",
             "model_params_dir": "$HOME/model_configs/",
             "skip_archive": True,
             "skip_extract": True,
