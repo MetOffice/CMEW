@@ -105,14 +105,6 @@ def parse_args_for_update_recipe_file(arguments):
             "whether additional datasets should be removed."
         ),
     )
-    parser.add_argument(
-        "--recipe_dict_fp",
-        help=(
-            "The full path to the YAML file containing the "
-            "name and location within esmvaltool.recipes "
-            "of the recipe to be amended"
-        ),
-    )
     return parser.parse_args(arguments)
 
 

@@ -24,6 +24,7 @@
     "mjo": "autoassess",
     "monsoon": "autoassess",
     "radiation_budget": "esmvaltool",
+    "recipe_mo_model_monitor": "esmvaltool",
     "stratosphere": "autoassess",
     "valnote": "autoassess"} %}
 {# Create a list of area assessments for each tool based on what has been selected #}
@@ -75,7 +76,8 @@
             => create_cdds_config<recipe,dataset>
             => run_cdds<dataset>
             => reorganise_data_directories<evaluation_tool=esmvaltool>
-            create_esmvaltool_config & reorganise_data_directories<evaluation_tool=esmvaltool>
+            => extract_variable_cubes
+            create_esmvaltool_config & extract_variable_cubes
             => run_evaluation_tool<evaluation_tool=esmvaltool><recipe>
             => housekeeping
 {%- else %}
@@ -95,6 +97,12 @@
     [[root]]
         script = rose task-run
         env-script = "eval $(rose task-env)"
+        platform = spice
+        [[[directives]]]
+            --wckey = CMEW
+            --ntasks = {{ MAX_PARALLEL_TASKS }}
+            --mem = 60G
+
         [[[environment]]]
             ESMVALTOOL_DIR = ${CYLC_WORKFLOW_RUN_DIR}/lib/python/ESMValTool
             ESMVALTOOL_MODULE_NAME = {{ ESMVALTOOL_MODULE_NAME }}
@@ -104,7 +112,7 @@
             ESMVALTOOL_SITE_CONFIG = data-hpc-${ESMVALTOOL_SITE_DATA_KEY}.yml
             USER_CONFIG_PATH = ${ESMVALTOOL_CONFIG_DIR}/${ESMVALTOOL_USER_CONFIG}
             SITE_CONFIG_PATH = ${ESMVALTOOL_CONFIG_DIR}/${ESMVALTOOL_SITE_CONFIG}
-            OUTPUT_DIR = ${CYLC_WORKFLOW_SHARE_DIR}/cycle/${CYLC_TASK_CYCLE_POINT}
+            OUTPUT_DIR = ${HOME}/esmvaltool_output
             PYTHONPATH_PREPEND = ${ESMVALTOOL_DIR}
             SHARE_DATA_CDDS = ${CYLC_WORKFLOW_SHARE_DIR}/data/cdds
             ROOT_PROC_DIR = ${SHARE_DATA_CDDS}/proc
@@ -115,7 +123,7 @@
 
     [[RECIPE]]
         [[[environment]]]
-            RECIPE_NAME = "recipe_${CYLC_TASK_PARAM_recipe}.yml"
+            RECIPE_NAME = "${CYLC_TASK_PARAM_recipe}.yml"
             RECIPE_PATH = "${CYLC_WORKFLOW_SHARE_DIR}/etc/${RECIPE_NAME}"
             VARIABLES_LIST_DIR = ${CYLC_WORKFLOW_SHARE_DIR}/variables_lists
             RECIPE_VARIABLES_PATH = ${VARIABLES_LIST_DIR}/${CYLC_TASK_PARAM_recipe}_variables.txt
@@ -160,6 +168,7 @@
             MIP_TABLE_DIR = {{ MIP_TABLE_DIR }}
             ROOTPATH_CMIP6 = {{ ROOTPATH_CMIP6 }}
             ROOTPATH_OBS4MIPS = {{ ROOTPATH_OBS4MIPS }}
+            ESGF_DOWNLOAD_DIR = {{ ESGF_DOWNLOAD_DIR }}
 
     [[update_esmvaltool_recipe<recipe>]]
         inherit = RECIPE, MODEL_RUNS
@@ -173,6 +182,8 @@
             START_YEAR = {{ START_YEAR }}
             NUMBER_OF_YEARS = {{ NUMBER_OF_YEARS }}
             MIP_TABLE_DIR = {{ MIP_TABLE_DIR }}
+            MIP_CONVERT_PLUGIN = "{{ MIP_CONVERT_PLUGIN | default("") }}"
+            MIP_CONVERT_EXTERNAL_PLUGIN = "{{ MIP_CONVERT_EXTERNAL_PLUGIN | default("") }}"
 
     [[run_cdds<dataset>]]
         inherit = STANDARDISE, DATASET
@@ -185,6 +196,11 @@
             ROSE_TASK_APP = reorganise_data_directories
             ROSE_APP_OPT_CONF_KEYS = esmvaltool
             SITE = {{ SITE }}
+
+    [[extract_variable_cubes]]
+        inherit = STANDARDISE, MODEL_RUNS
+        [[[environment]]]
+            ROSE_TASK_APP = extract_variable_cubes
 
     [[run_evaluation_tool<evaluation_tool=esmvaltool><recipe>]]
         inherit = RECIPE

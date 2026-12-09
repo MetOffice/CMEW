@@ -109,3 +109,67 @@ def test_amend_user_config():
         "remove_preproc_dir": False,
     }
     assert actual == expected
+
+
+def test_amend_user_config_leaves_download_dir_unset():
+    actual = amend_user_config({}, "1", "/given/output/dir")
+    assert "download_dir" not in actual
+
+
+def test_amend_site_config_adds_esgf_data_source(monkeypatch):
+    monkeypatch.setenv("MOCK_DATADIR", "/mock/data")
+    mock_site_config_defaults = {
+        "projects": {
+            "CMIP6": {
+                "data": {
+                    "mock_local_key": {
+                        "type": "type.to.copy",
+                        "rootpath": "/path/to/data",
+                        "dirname_template": "{project}/{activity}",
+                        "filename_template": "{short_name}*.nc",
+                    }
+                }
+            },
+        }
+    }
+    actual = amend_site_config(
+        mock_site_config_defaults,
+        "mock_local_key",
+        "/path/to/CMEW/data",
+        "$MOCK_DATADIR/climate_data",
+    )
+    assert actual["projects"]["CMIP6"]["data"]["esgf-pyclient"] == {
+        "type": "esmvalcore.io.esgf.ESGFDataSource",
+        "download_dir": "/mock/data/climate_data",
+        "priority": 10,
+    }
+    assert "esgf-pyclient" not in actual["projects"]["ESMVal"]["data"]
+
+
+def test_amend_site_config_overrides_cmip6_rootpath(monkeypatch):
+    monkeypatch.setenv("MOCK_DATADIR", "/mock/data")
+    mock_site_config_defaults = {
+        "projects": {
+            "CMIP6": {
+                "data": {
+                    "mock_local_key": {
+                        "type": "type.to.copy",
+                        "rootpath": "/path/to/default/cmip6",
+                        "dirname_template": "{project}/{activity}",
+                        "filename_template": "{short_name}*.nc",
+                    }
+                }
+            },
+        }
+    }
+    actual = amend_site_config(
+        mock_site_config_defaults,
+        "mock_local_key",
+        "/path/to/CMEW/data",
+        rootpath_cmip6="$MOCK_DATADIR/cmip6",
+    )
+    cmip6_source = actual["projects"]["CMIP6"]["data"]["mock_local_key"]
+    esmval_source = actual["projects"]["ESMVal"]["data"]["mock_local_key"]
+    assert cmip6_source["rootpath"] == "/mock/data/cmip6"
+    assert cmip6_source["dirname_template"] == "{project}/{activity}"
+    assert esmval_source["rootpath"] == "/path/to/CMEW/data"

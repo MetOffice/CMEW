@@ -7,6 +7,8 @@ Generate CDDS request configuration file.
 import configparser
 import os
 import sys
+from pathlib import Path
+
 import yaml
 import logging
 from cmewpy.create_cdds_config.config_create_cdds_config import (
@@ -92,6 +94,8 @@ def create_request(
     raw_data_dir_mode,
     cdds_run_identifier,
     request_defaults=request_defaults,
+    mip_convert_plugin=None,
+    mip_convert_external_plugin=None,
 ):
     """
     Return a CDDS request for a dataset.
@@ -115,6 +119,13 @@ def create_request(
         A string to identify which CMEW run spawned the CDDS workflow.
     request_defaults : dict
         A dictionary containing the CDDS request default values.
+    mip_convert_plugin : str, optional
+        The ``mip_convert`` plugin for CDDS to use, for example ``UKESM1``.
+        If not provided, the value in ``request_defaults`` is used.
+    mip_convert_external_plugin : str, optional
+        The name of a ``mip_convert`` plugin module in this package,
+        which CDDS uses to extend the ``mip_convert`` plugin.
+        If not provided, no external plugin is used.
 
     Returns
     -------
@@ -136,7 +147,9 @@ def create_request(
     }
     request["common"] = {
         **defaults["common"],
-        "mip_table_dir": os.path.expanduser(mip_table_dir),
+        "mip_table_dir": os.path.expanduser(
+            defaults["common"].get("mip_table_dir", mip_table_dir)
+        ),
         "root_proc_dir": root_proc_dir,
         "root_data_dir": root_data_dir,
         "workflow_basename": (
@@ -153,6 +166,15 @@ def create_request(
     }
     request["misc"] = dict(defaults["misc"])
     request["conversion"] = dict(defaults["conversion"])
+    if mip_convert_plugin:
+        request["conversion"]["mip_convert_plugin"] = mip_convert_plugin
+    if mip_convert_external_plugin:
+        request["conversion"][
+            "mip_convert_external_plugin"
+        ] = mip_convert_external_plugin
+        request["conversion"]["mip_convert_external_plugin_location"] = str(
+            Path(__file__).resolve().parent
+        )
     if raw_data_dir_mode == "use_saved":
         request["conversion"]["skip_extract"] = True
     request["netcdf_global_attributes"] = dict(
@@ -194,6 +216,8 @@ def create_request_file(
     variables_file,
     raw_data_dir_mode,
     cdds_run_identifier,
+    mip_convert_plugin=None,
+    mip_convert_external_plugin=None,
 ):
     """
     Create a request file to standardise model data with CDDS.
@@ -220,6 +244,13 @@ def create_request_file(
         Whether to save or reuse raw CDDS data files.
     cdds_run_identifier : str
         A string to identify which CMEW run spawned the CDDS workflow.
+    mip_convert_plugin : str, optional
+        The ``mip_convert`` plugin for CDDS to use, for example ``UKESM1``.
+        If not provided, the default in the request defaults is used.
+    mip_convert_external_plugin : str, optional
+        The name of a ``mip_convert`` plugin module in this package,
+        which CDDS uses to extend the ``mip_convert`` plugin.
+        If not provided, no external plugin is used.
     """
     logger.info("Creating CDDS request for dataset %s", dataset)
 
@@ -233,5 +264,7 @@ def create_request_file(
         variables_file,
         raw_data_dir_mode,
         cdds_run_identifier,
+        mip_convert_plugin=mip_convert_plugin,
+        mip_convert_external_plugin=mip_convert_external_plugin,
     )
     write_request(request, output_filepath)

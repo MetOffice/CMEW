@@ -40,6 +40,8 @@ def amend_site_config(
     site_config_defaults,
     site_local_data_key,
     cmew_data_for_esmval_dir,
+    esgf_download_dir=None,
+    rootpath_cmip6=None,
 ):
     """
     Return the updated site site-specific configuration for ESMValTool.
@@ -62,6 +64,16 @@ def amend_site_config(
     cmew_data_for_esmval_dir : str
         The full path to the parent directory where data processed with CDDS
         will be stored for passing to ESMValTool.
+    esgf_download_dir : str, optional
+        The full path to the directory where ESMValTool should download
+        ESGF data. Environment variables in the path are expanded.
+        If not provided, no ESGF data source is added.
+    rootpath_cmip6 : str, optional
+        The root path to the input CMIP6 data, which replaces the
+        `rootpath` of the site's local CMIP6 data source. The directory
+        structure beneath it must match the data source's `dirname_template`.
+        Environment variables and `~` in the path are expanded.
+        If not provided, the site default is left unchanged.
 
     Returns
     -------
@@ -93,6 +105,25 @@ def amend_site_config(
         "{project}/{institute}/{dataset}/{exp}/"
         "{ensemble}/{mip}/{short_name}/{grid}/{version}"
     )
+
+    # Override where the CMIP6 data is read from. This is done after the
+    # 'ESMVal' section is copied from CMIP6 so that it does not affect it.
+    if rootpath_cmip6:
+        site_config_file_contents["projects"]["CMIP6"]["data"][
+            site_local_data_key
+        ]["rootpath"] = os.path.expanduser(os.path.expandvars(rootpath_cmip6))
+
+    # Download missing CMIP6 data from ESGF. ESMValCore 2.14 and later
+    # configure this as a data source with a lower priority than the local
+    # data sources (a larger number means a lower priority).
+    if esgf_download_dir:
+        site_config_file_contents["projects"]["CMIP6"]["data"][
+            "esgf-pyclient"
+        ] = {
+            "type": "esmvalcore.io.esgf.ESGFDataSource",
+            "download_dir": os.path.expandvars(esgf_download_dir),
+            "priority": 10,
+        }
 
     logger.debug("Site config file contents:\n%s", site_config_file_contents)
     return site_config_file_contents
@@ -172,6 +203,8 @@ def create_esmvaltool_config(
     output_dir,
     site_config_output_path,
     user_config_output_path,
+    esgf_download_dir=None,
+    rootpath_cmip6=None,
 ):
     """
     Write the required configuration files for ESMValTool.
@@ -204,11 +237,21 @@ def create_esmvaltool_config(
     user_config_output_path : str
         The full path to the YAML file where the
         user-specific configuration for ESMValTool will be written.
+    esgf_download_dir : str, optional
+        The full path to the directory where ESMValTool should download
+        ESGF data. If not provided, no ESGF data source is added.
+    rootpath_cmip6 : str, optional
+        The root path to the input CMIP6 data. If not provided,
+        the site default is left unchanged.
     """
     logger.info("Creating ESMValTool site config")
     site_config_defaults = load_yaml(site_config_defaults_filepath)
     site_config_contents = amend_site_config(
-        site_config_defaults, site_local_data_key, cmew_data_for_esmval_dir
+        site_config_defaults,
+        site_local_data_key,
+        cmew_data_for_esmval_dir,
+        esgf_download_dir,
+        rootpath_cmip6,
     )
     ensure_parent_dir(site_config_output_path)
     logger.info("Writing site config to %s", site_config_output_path)
