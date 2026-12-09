@@ -144,7 +144,7 @@ sections in ``rose-suite.conf`` with your model runs. For example:
 
 .. code-block:: ini
 
-  [namelist:model_runs(cmm1)]
+  [namelist:model_runs(experiment)]
   calendar="360_day"
   experiment_id="amip"
   label_for_plots="u-ds902/CH4-jules scaling"
