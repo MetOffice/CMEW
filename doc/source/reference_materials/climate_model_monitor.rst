@@ -186,8 +186,8 @@ For example:
 
 .. code-block:: ini
 
-  ROOTPATH_CMIP6="$DATADIR/climate_data"
-  ESGF_DOWNLOAD_DIR="$DATADIR/climate_data"
+  ROOTPATH_CMIP6="/data/users/$USER/climate_data"
+  ESGF_DOWNLOAD_DIR="/data/users/$USER/climate_data"
 
 
 Optional wind-variable support
