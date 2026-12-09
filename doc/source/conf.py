@@ -88,6 +88,7 @@ html_theme_options = {
     "secondary_sidebar_items": [
         "page-toc",
         "sourcelink",
+        "troubleshooting",
         "support",
         "contribute",
     ],
