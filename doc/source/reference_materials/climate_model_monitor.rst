@@ -189,11 +189,6 @@ For example:
   ROOTPATH_CMIP6="$DATADIR/climate_data"
   ESGF_DOWNLOAD_DIR="$DATADIR/climate_data"
 
-``flow.cylc`` currently sets the ``spice`` platform and Slurm directives
-(``--ntasks`` from ``MAX_PARALLEL_TASKS``, ``--time = 120`` and ``--mem = 60G``)
-for all tasks, as ESMValTool and CDDS need considerably more resources than the
-CMEW defaults when running the monitor. Edit these if you are running on a
-different platform.
 
 Optional wind-variable support
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

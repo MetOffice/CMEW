@@ -101,7 +101,6 @@
         [[[directives]]]
             --wckey = CMEW
             --ntasks = {{ MAX_PARALLEL_TASKS }}
-            --time = 120
             --mem = 60G
 
         [[[environment]]]
