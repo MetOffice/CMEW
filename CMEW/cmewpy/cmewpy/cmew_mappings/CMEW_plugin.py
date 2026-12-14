@@ -9,16 +9,17 @@ from typing import Dict, Any
 
 import iris.cube
 
-from mip_convert.plugins.base.base_plugin import BaseMappingPlugin
+from mip_convert.plugins.hadgem3.hadgem3_plugin import HadGEM3MappingPlugin
 from mip_convert.plugins.base.data.processors import *
 
 
-class CMEWMappingPlugin(BaseMappingPlugin):
+class CMEWMappingPlugin(HadGEM3MappingPlugin):
     """
     Plugin for CMEW models
     """
 
     def __init__(self):
+        print("LOOK This is the class initiation")
         data_dir = os.path.join(
             os.path.dirname(os.path.realpath(__file__)), "data"
         )
