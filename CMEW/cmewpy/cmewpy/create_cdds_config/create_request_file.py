@@ -136,8 +136,6 @@ def create_request(
     }
     request["common"] = {
         **defaults["common"],
-        "external_plugin": "cmew_mappings.CMEW_plugin",
-        "external_plugin_location": f"{os.environ["CYLC_WORKFLOW_RUN_DIR"]}/cmewpy/cmewpy",
         "mip_table_dir": os.path.expanduser(mip_table_dir),
         "root_proc_dir": root_proc_dir,
         "root_data_dir": root_data_dir,
@@ -154,7 +152,11 @@ def create_request(
         "variable_list_file": variables_file,
     }
     request["misc"] = dict(defaults["misc"])
-    request["conversion"] = dict(defaults["conversion"])
+    request["conversion"] = {
+        **defaults["conversion"],
+        "mip_convert_external_plugin": "cmew_mappings.CMEW_plugin",
+        "mip_convert_external_plugin_location": f"{os.environ["CYLC_WORKFLOW_RUN_DIR"]}/cmewpy/cmewpy",
+    }
     if raw_data_dir_mode == "use_saved":
         request["conversion"]["skip_extract"] = True
     request["netcdf_global_attributes"] = dict(

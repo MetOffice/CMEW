@@ -23,7 +23,7 @@ class CMEWMappingPlugin(HadGEM3MappingPlugin):
         data_dir = os.path.join(
             os.path.dirname(os.path.realpath(__file__)), "data"
         )
-        super(CMEWMappingPlugin, self).__init__("CMEW", data_dir)
+        super(CMEWMappingPlugin, self).__init__()
 
         self.input_variables: Dict[str, iris.cube.Cube] = {}
 
