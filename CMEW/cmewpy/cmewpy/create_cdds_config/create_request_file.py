@@ -136,6 +136,8 @@ def create_request(
     }
     request["common"] = {
         **defaults["common"],
+        "external_plugin": "CMEW_plugin",
+        "external_plugin_location": f"{os.environ["CYLC_WORKFLOW_RUN_DIR"]}/cmewpy/cmewpy/cmew_mappings",
         "mip_table_dir": os.path.expanduser(mip_table_dir),
         "root_proc_dir": root_proc_dir,
         "root_data_dir": root_data_dir,
