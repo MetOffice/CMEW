@@ -9,22 +9,20 @@ from typing import Dict, Any
 
 import iris.cube
 
-from mip_convert.plugins.hadgem3.hadgem3_plugin import HadGEM3MappingPlugin
+from mip_convert.plugins.base.base_plugin import BaseMappingPlugin
 from mip_convert.plugins.base.data.processors import *
 
 
-class CMEWMappingPlugin(HadGEM3MappingPlugin):
+class CMEWMappingPlugin(BaseMappingPlugin):
     """
     Plugin for CMEW models
     """
 
     def __init__(self):
-        print("LOOK This is the class initiation")
         data_dir = os.path.join(
             os.path.dirname(os.path.realpath(__file__)), "data"
         )
-        super(CMEWMappingPlugin, self).__init__()
-
+        super(CMEWMappingPlugin, self).__init__("CMEW", data_dir)
         self.input_variables: Dict[str, iris.cube.Cube] = {}
 
     def evaluate_expression(

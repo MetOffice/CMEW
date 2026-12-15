@@ -54,7 +54,7 @@ request_defaults = {
         "atmos_timestep": 1200,
     },
     "conversion": {
-        "mip_convert_plugin": "HadGEM3",
+        "mip_convert_plugin": "CMEW",
         "skip_archive": True,
         "cylc_args": "--no-detach -v",
     },
