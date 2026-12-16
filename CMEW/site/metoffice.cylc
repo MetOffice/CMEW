@@ -11,7 +11,11 @@
             --mem = 1G
             --ntasks = {{ MAX_PARALLEL_TASKS }}
         [[[environment]]]
-            INSTITUTION_ID="MOHC"
+            INSTITUTION_ID = "MOHC"
+
+    [[SITE_SENDEMAIL]]
+        [[[directives]]]
+            --ntasks = 1
 
 {%- if ESMVALTOOL %}
     [[run_evaluation_tool<evaluation_tool=esmvaltool><recipe=radiation_budget>]]
