@@ -32,28 +32,51 @@ Navigate further into this directory:
       cd share/outputs/
       ls
 
-We will find two subdirectories at this level:
+We will find one file and two subdirectories at this level:
 
+* ``index.html``
 * ``recipe_radiation_budget_<date and time>``, and
-* ``u-cw673_vs_u-bv526``.
+* ``autoassess``.
 
-The first of these contains our output for the ESMValTool recipe ``radiation_budget``,
-and the second contains all AutoAssess output.
+The first of these is the top level HTML page that links to all the CMEW output, the
+second contains our output for the ESMValTool recipe ``radiation_budget``,
+and the third contains all AutoAssess output.
 
-2) Open the AutoAssess results
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2) Open the CMEW results
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. admonition:: On the command line, type
    :class: admonition-todo
 
    .. code-block::
 
-      gio open u-cw673_vs_u-bv526/index.html
+      gio open index.html
 
-This will open an internet browser window,
-displaying output for the AutoAssess area ``monsoon``.
-No images show in the other areas,
-because we did not select them in the "Assessment Areas" section of the Rose GUI earlier on.
+This will open an internet browser window displaying three links for CMEW output.
+The first is the link to the AutoAssess results, the second a link to the Validation
+Note (which will not work as it has not been selected in the "Assessment Areas"
+section of the Rose GUI earlier on), and the third is a link to the ESMValTool
+Radiation Budget results.
+
+.. image:: images/toplevel_output.png
+   :alt: An image of a webpage with the title
+         "A comparison of my mode run against a previous version",
+         with subtitles "u-az513, u-cw673, u-bv526"
+         and "Period: 2 years from 1993/12/01", three blue links with the texts
+         "AutoAssess", "Validation Note" and "ESMValTool: Radiation Budget".
+   :width: 600px
+
+3) Explore the AutoAssess results
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. admonition:: In your internet browser,
+   :class: admonition-todo
+
+   Click on the link ``AutoAssess``
+
+This will open the webpage displaying output for the AutoAssess area ``monsoon``.
+No images show in the other areas, because we did not select them in the
+"Assessment Areas" section of the Rose GUI earlier on.
 
 .. image:: images/autoassess_output.png
    :alt: An image of a webpage with the title
@@ -73,22 +96,13 @@ We can also note that a link has been created to the Validation Note ("ValNote")
 but as we did not select ``valnote`` as an assessment area earlier,
 this will not lead us to any further output.
 
-3) Open the ESMValTool results
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+4) Explore the ESMValTool Radiation Budget results
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. admonition:: In your internet browser,
    :class: admonition-todo
 
-   * remove ``u-cw673_vs_u-bv526/index.html`` from the end of the address, then
-   * press enter.
-
-Now the browser will display both subfolders.
-
-.. admonition:: In your internet browser, click
-   :class: admonition-todo
-
-   * the folder name ``recipe_radiation_budget_<date and time>``, then
-   * ``index.html``.
+   Click on the link ``ESMValTool: Radiation Budget``
 
 The browser now displays outputs for the ESMValTool recipe ``radiation_budget``.
 To display the plots produced, we must scroll about two thirds of the way down the page.
