@@ -35,7 +35,11 @@
 {# Create helper booleans to indicate if area assessments for particular tools have been selected #}
 {% set AUTOASSESS = split_areas["autoassess"] | length > 0 %}
 {% set ESMVALTOOL = split_areas["esmvaltool"] | length > 0 %}
-
+{{ assert(
+    AUTOASSESS == True or ESMVALTOOL == True,
+    "Please select at least one assessment area. "
+    "Refer to https://metoffice.github.io/CMEW/tutorials/cloning_running_cmew/tutorial_part_4.html for details."
+    ) }}
 
 [scheduler]
     UTC mode = True
@@ -102,7 +106,7 @@
             ESMVALTOOL_SITE_CONFIG = data-hpc-${ESMVALTOOL_SITE_DATA_KEY}.yml
             USER_CONFIG_PATH = ${ESMVALTOOL_CONFIG_DIR}/${ESMVALTOOL_USER_CONFIG}
             SITE_CONFIG_PATH = ${ESMVALTOOL_CONFIG_DIR}/${ESMVALTOOL_SITE_CONFIG}
-            OUTPUT_DIR = ${CYLC_WORKFLOW_SHARE_DIR}/cycle/${CYLC_TASK_CYCLE_POINT}
+            OUTPUT_DIR = ${CYLC_WORKFLOW_SHARE_DIR}/outputs
             PYTHONPATH_PREPEND = ${ESMVALTOOL_DIR}
             SHARE_DATA_CDDS = ${CYLC_WORKFLOW_SHARE_DIR}/data/cdds
             ROOT_PROC_DIR = ${SHARE_DATA_CDDS}/proc
