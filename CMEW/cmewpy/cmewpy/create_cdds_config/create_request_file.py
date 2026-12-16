@@ -159,14 +159,17 @@ def create_request(
         defaults["netcdf_global_attributes"]
     )
 
+    request["conversion"] = {
+        **defaults["conversion"],
+    }
     # Check what type of model the request is for
     if dataset_metadata["model_id"].startswith("HadGEM3-GC5"):
         mip_convert_plugin = "CMEW"
-        request["conversion"]["mip_convert_external_plugin"] = "cmew_mappings.CMEW_plugin",
-        request["conversion"]["mip_convert_external_plugin_location"] = f"{os.environ["CYLC_WORKFLOW_RUN_DIR"]}/cmewpy/cmewpy",
+        request["conversion"]["mip_convert_external_plugin"] = "cmew_mappings.CMEW_plugin"
+        request["conversion"]["mip_convert_external_plugin_location"] = f"{os.environ["CYLC_WORKFLOW_RUN_DIR"]}/cmewpy/cmewpy"
     else:
         mip_convert_plugin = "HadGEM3"
-    request["conversion"]["mip_convert_plugin"] = mip_convert_plugin,
+    request["conversion"]["mip_convert_plugin"] = mip_convert_plugin
 
     logger.debug("Request config:\n%s", request)
     return request
