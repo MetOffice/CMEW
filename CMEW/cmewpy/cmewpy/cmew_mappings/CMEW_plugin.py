@@ -9,11 +9,11 @@ from typing import Dict, Any
 
 import iris.cube
 
-from mip_convert.plugins.{{ parent_location }} import {{ parent_class }}
+from mip_convert.plugins.base.base_plugin import BaseMappingPlugin
 from mip_convert.plugins.base.data.processors import *
 
 
-class CMEWMappingPlugin({{ parent_class }}):
+class CMEWMappingPlugin(BaseMappingPlugin):
     """
     Plugin for CMEW GC5 and GC6 models
     """
@@ -22,7 +22,7 @@ class CMEWMappingPlugin({{ parent_class }}):
         data_dir = os.path.join(
             os.path.dirname(os.path.realpath(__file__)), "data"
         )
-        super(CMEWMappingPlugin, self).__init__({{ init_string }})
+        super(CMEWMappingPlugin, self).__init__("CMEW", data_dir)
         self.input_variables: Dict[str, iris.cube.Cube] = {}
 
     def evaluate_expression(

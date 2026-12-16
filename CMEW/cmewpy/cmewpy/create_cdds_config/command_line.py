@@ -7,9 +7,6 @@ from cmewpy.create_cdds_config.create_variables_file import (
 from cmewpy.create_cdds_config.create_request_file import (
     create_request_file,
 )
-from cmewpy.create_cdds_config.create_cdds_plugin import (
-    create_cdds_plugin,
-)
 
 
 def parse_args_for_create_variables_file(arguments):
@@ -181,60 +178,4 @@ def main_for_create_request_file(arguments=None):
         args.variables_file,
         args.raw_data_dir_mode,
         args.cdds_run_identifier,
-    )
-
-
-def parse_args_for_create_cdds_plugin(arguments):
-    """
-    Return the names and values of the command line arguments for
-    :func:`main_for_create_cdds_plugin`.
-
-    Parameters
-    ----------
-    arguments : :obj:`list` of :obj:`str`
-        The command line arguments to be parsed.
-
-    Returns
-    -------
-    :class:`argparse.Namespace`
-        The names and values of the command line arguments.
-    """
-    parser = argparse.ArgumentParser(
-        description=(
-            "Create a request file to standardise model data with CDDS."
-        ),
-        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-    )
-    parser.add_argument(
-        "--dataset",
-        help="The model run to be extracted from MASS and processed.",
-    )
-    parser.add_argument(
-        "--model_runs_yml_fp",
-        help=(
-            "The full path to the YAML file "
-            "containing details of the model runs."
-        ),
-    )
-    return parser.parse_args(arguments)
-
-
-def main_for_create_cdds_plugin(arguments=None):
-    """
-    Create a request file to standardise model data with CDDS.
-
-    Parameters
-    ----------
-    arguments : :obj:`list` of :obj:`str`
-        The command line arguments to be parsed.
-    """
-    # Parse the arguments.
-    args = parse_args_for_create_cdds_plugin(arguments)
-
-    # Run the code.
-    print(f"dataset: {args.dataset}"),
-    print(f"model_runs_yml_fp: {args.model_runs_yml_fp}"),
-    create_cdds_plugin(
-        args.dataset,
-        args.model_runs_yml_fp,
     )
