@@ -123,6 +123,12 @@ def create_request(
     """
     defaults = request_defaults
 
+    # Check what type of model the request is for
+    if dataset_metadata["model_id"].startswith("HadGEM3-GC5"):
+        mip_convert_plugin = "CMEW"
+    else:
+        mip_convert_plugin = "HadGEM3"
+
     # Create the CDDS request
     request = {}
     request["metadata"] = {
@@ -154,6 +160,7 @@ def create_request(
     request["misc"] = dict(defaults["misc"])
     request["conversion"] = {
         **defaults["conversion"],
+        "mip_convert_plugin": mip_convert_plugin,
         "mip_convert_external_plugin": "cmew_mappings.CMEW_plugin",
         "mip_convert_external_plugin_location": f"{os.environ["CYLC_WORKFLOW_RUN_DIR"]}/cmewpy/cmewpy",
     }
