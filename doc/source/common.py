@@ -41,6 +41,7 @@ LINKS = """
 .. _Rose Documentation: https://metomi.github.io/rose/doc/html/index.html
 .. _Rose Edit GUI: https://metomi.github.io/rose/doc/html/api/command-reference.html#rose-config-edit
 .. _rose_prune: https://metomi.github.io/rose/doc/html/api/built-in/rose_prune.html
+.. _mo_model_monitor: https://github.com/ESMValGroup/ESMValTool/blob/mo_model_monitor/esmvaltool/recipes/monitor/recipe_mo_model_monitor.yml
 .. _Stratosphere: https://docs.esmvaltool.org/en/latest/recipes/recipe_autoassess_stratosphere.html
 .. _Land-surface Permafrost: https://docs.esmvaltool.org/en/latest/recipes/recipe_autoassess_landsurface_permafrost.html
 .. _Land-surface Surface Radiation: https://docs.esmvaltool.org/en/latest/recipes/recipe_autoassess_landsurface_surfrad.html

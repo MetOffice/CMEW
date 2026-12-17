@@ -86,6 +86,21 @@ def parse_args_for_create_esmvaltool_config(arguments):
         ),
     )
 
+    parser.add_argument(
+        "--esgf_download_dir",
+        help=(
+            "The full path to the directory "
+            "for ESMValTool to download ESGF data."
+        ),
+    )
+    parser.add_argument(
+        "--rootpath_cmip6",
+        help=(
+            "The full path to the root directory of the input CMIP6 data. "
+            "If not provided, the site default is used."
+        ),
+    )
+
     return parser.parse_args(arguments)
 
 
@@ -114,6 +129,8 @@ def main_for_create_esmvaltool_config(arguments=None):
     print(f"output_dir: {args.output_dir}")
     print(f"site_config_output_path: {args.site_config_output_path}")
     print(f"user_config_output_path: {args.user_config_output_path}")
+    print(f"esgf_download_dir: {args.esgf_download_dir}")
+    print(f"rootpath_cmip6: {args.rootpath_cmip6}")
     create_esmvaltool_config(
         args.site_config_defaults_filepath,
         args.user_config_defaults_filepath,
@@ -123,4 +140,6 @@ def main_for_create_esmvaltool_config(arguments=None):
         args.output_dir,
         args.site_config_output_path,
         args.user_config_output_path,
+        args.esgf_download_dir,
+        args.rootpath_cmip6,
     )
