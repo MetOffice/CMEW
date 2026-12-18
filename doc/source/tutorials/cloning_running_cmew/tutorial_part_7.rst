@@ -40,6 +40,9 @@ We will find two subdirectories at this level:
 The first of these contains our output for the ESMValTool recipe ``radiation_budget``,
 and the second contains all AutoAssess output.
 
+We will also find a copy of the configuration file,
+``rose-suite.conf``, used to set up the |CMEW| run.
+
 2) Open the AutoAssess results
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
