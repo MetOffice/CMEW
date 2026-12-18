@@ -1,14 +1,14 @@
 # (C) British Crown Copyright 2026, Met Office.
 # Please see LICENSE.md for license details.
+#
+# This code is based on the following:
+# https://github.com/MetOffice/eucleia-ext-cdds/blob/main/hadgem3ga6_mappings/hadgem3ga6_plugin.py
 """
 Contains the code for the CMEW plugin.
 """
 import os
-
-from typing import Dict, Any
-
+from typing import Any, Dict
 import iris.cube
-
 from mip_convert.plugins.base.base_plugin import BaseMappingPlugin
 
 
