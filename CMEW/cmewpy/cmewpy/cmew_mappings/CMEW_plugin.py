@@ -10,7 +10,6 @@ from typing import Dict, Any
 import iris.cube
 
 from mip_convert.plugins.base.base_plugin import BaseMappingPlugin
-from mip_convert.plugins.base.data.processors import *
 
 
 class CMEWMappingPlugin(BaseMappingPlugin):
@@ -29,7 +28,8 @@ class CMEWMappingPlugin(BaseMappingPlugin):
         self, expression: Any, input_variables: Dict[str, iris.cube.Cube]
     ) -> iris.cube.Cube:
         """
-        Update the iris Cube containing in the input variables list by evaluating the given expression.
+        Update the iris Cube containing in the input variables list
+        by evaluating the given expression.
 
         :param expression: Expression to be evaluated
         :type expression: Any
