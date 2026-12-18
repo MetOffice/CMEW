@@ -56,3 +56,11 @@ we will notice various tasks starting, running and finishing.
 
 We can tell that the whole workflow is complete once a "stop" square replaces the triangle.
 We will also notice that the text "CMEW/GC5_vs_GC3" turns grey rather than black at this time.
+
+.. admonition:: Troubleshooting
+   :class: important
+
+   If any of the tasks fail then the workflow will not complete.
+
+   Refer to CMEW's :doc:`troubleshooting page
+   </reference_materials/troubleshooting>` for help.
