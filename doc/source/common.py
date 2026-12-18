@@ -34,6 +34,7 @@ LINKS = """
 .. _AutoAssess: https://github.com/MetOffice/AutoAssess
 .. _CMIP Documentation: https://wcrp-cmip.org/
 .. _Cylc Documentation: https://cylc.github.io/cylc-doc/stable/html/index.html
+.. _Cylc login profiles: https://cylc.github.io/cylc-doc/stable/html/user-guide/troubleshooting.html#shell-login-profile-files
 .. _families: https://cylc.github.io/cylc-doc/stable/html/tutorial/runtime/configuration-consolidation/families.html
 .. _Cylc Review: https://cylc.github.io/cylc-doc/7.9.3/html/tutorial.html#viewing-suite-logs-in-a-web-browser-cylc-review
 .. _ESMValTool Documentation: https://esmvaltool.org/

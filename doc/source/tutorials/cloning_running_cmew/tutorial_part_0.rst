@@ -25,7 +25,7 @@ Overview and prerequisites
 
          a) SSH access to GitHub.
          b) Access to MASS. Type ``moo login`` to confirm you are logged in.
-         c) Appropriate ``.bash_profile`` and ``.bashrc`` set-ups `for running Cylc workflows <https://cylc.github.io/cylc-doc/stable/html/user-guide/troubleshooting.html#shell-login-profile-files>`__.
+         c) Appropriate ``.bash_profile`` and ``.bashrc`` set-ups as specified for `Cylc login profiles`_.
          d) No previous runs of |CMEW| in ``cylc-run``.
 
          .. dropdown:: What if I do have previous runs of CMEW?
