@@ -21,7 +21,7 @@ The style of the pages will be determined by whether the assessment tool was Aut
 This takes us to the directory for our tutorial run of |CMEW|,
 and displays the contents.
 
-All of the output is in subdirectories of the shared directory for the cycle.
+All of the output is in the ``share/outputs`` directory for the run.
 Navigate further into this directory:
 
 .. admonition:: On the command line, type
@@ -29,7 +29,7 @@ Navigate further into this directory:
 
    .. code-block::
 
-      cd share/cycle/1/
+      cd share/outputs/
       ls
 
 We will find two subdirectories at this level:
