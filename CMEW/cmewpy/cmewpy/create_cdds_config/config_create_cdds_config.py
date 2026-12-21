@@ -60,5 +60,10 @@ request_defaults = {
     },
     "netcdf_global_attributes": {
         "further_info_url": "dummy_url",
+        "warning": (
+            "This data must not be published. "
+            "Data processed through CMEW "
+            "is not guaranteed to be CMOR-compliant."
+        ),
     },
 }
