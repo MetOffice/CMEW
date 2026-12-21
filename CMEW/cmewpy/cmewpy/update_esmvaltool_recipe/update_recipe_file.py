@@ -115,7 +115,12 @@ def construct_datasets_contents(datasets):
     }
 
     # Some attributes are neither needed nor wanted by ESMValTool.
-    unwanted_keys = ["calendar", "suite_id"]
+    unwanted_keys = [
+        "calendar",
+        "resolution",
+        "model_configuration",
+        "suite_id",
+    ]
 
     # Update the keys in the datasets, as appropriate.
     datasets_for_recipe = []

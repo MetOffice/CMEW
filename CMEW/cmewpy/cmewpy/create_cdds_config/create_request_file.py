@@ -163,7 +163,8 @@ def create_request(
         **defaults["conversion"],
     }
     # Check what type of model the request is for
-    if dataset_metadata["model_id"].startswith("HadGEM3-GC5"):
+    if dataset_metadata["model_configuration"] in ["GC5", "GC6"]:
+        # Use custom variable mappings for GC5 and GC6
         mip_convert_plugin = "CMEW"
         request["conversion"][
             "mip_convert_external_plugin"
@@ -172,6 +173,7 @@ def create_request(
             "mip_convert_external_plugin_location"
         ] = f"{os.environ["CYLC_WORKFLOW_RUN_DIR"]}/cmewpy/cmewpy"
     else:
+        # Use standard HadGEM3 mappings for everything else
         mip_convert_plugin = "HadGEM3"
     request["conversion"]["mip_convert_plugin"] = mip_convert_plugin
 

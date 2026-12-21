@@ -234,10 +234,6 @@ def determine_model_id(dataset_dict):
         dataset_dict["suite_id"],
     )
 
-    # Now delete the old keys as not needed
-    del dataset_dict["resolution"]
-    del dataset_dict["model_configuration"]
-
     return dataset_dict
 
 
