@@ -97,6 +97,9 @@ def create_request(
     """
     Return a CDDS request for a dataset.
 
+    The conversion section of the request will be determined
+    by the model configuration selected by the user.
+
     Parameters
     ----------
     mip_table_dir : str
