@@ -115,9 +115,11 @@ def test_determine_model_id():
         "other_facet": "value",
     }
     expected = {
-        "model_id": "HadGEM3-GC5c-N216ORCA025",
+        "model_configuration": "GC6",
+        "resolution": "medium",
         "suite_id": "u-aa000",
         "other_facet": "value",
+        "model_id": "HadGEM3-GC5c-N216ORCA025",
     }
     actual = determine_model_id(mock_dataset_dict)
     assert actual == expected
