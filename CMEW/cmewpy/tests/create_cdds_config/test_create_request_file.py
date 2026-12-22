@@ -40,6 +40,7 @@ def test_create_request(monkeypatch):
         "end_year": end_year,
     }
     mip_table_dir = "~cdds/etc/mip_tables/GCModelDev/0.0.25"
+    mip_convert_plugin_dir = "path/to/plugin/dir"
     root_proc_dir = "/path/to/proc/dir/"
     root_data_dir = "/path/to/data/dir/"
     variables_file = "/path/to/variables.txt"
@@ -48,6 +49,7 @@ def test_create_request(monkeypatch):
 
     actual = create_request_file.create_request(
         mip_table_dir,
+        mip_convert_plugin_dir,
         dataset_metadata,
         root_proc_dir,
         root_data_dir,
