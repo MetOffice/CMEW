@@ -6,4 +6,7 @@
 Explanations
 ============
 
-Coming soon!
+.. toctree::
+   :maxdepth: 1
+
+   variable_mappings

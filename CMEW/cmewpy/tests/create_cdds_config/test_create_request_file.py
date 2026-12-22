@@ -20,6 +20,8 @@ def test_create_request(monkeypatch):
     calendar = "gregorian"
     experiment_id = "amip"
     institute = "MOHC"
+    model_configuration = "GC3"
+    resolution = "low"
     model_id = "HadGEM3-GC5E-LL"
     variant_label = "r1i1p1f1"
     suite_id = "u-cw673"
@@ -29,6 +31,8 @@ def test_create_request(monkeypatch):
         "calendar": calendar,
         "experiment_id": experiment_id,
         "institute": institute,
+        "model_configuration": model_configuration,
+        "resolution": resolution,
         "model_id": model_id,
         "variant_label": variant_label,
         "suite_id": suite_id,
@@ -36,6 +40,7 @@ def test_create_request(monkeypatch):
         "end_year": end_year,
     }
     mip_table_dir = "~cdds/etc/mip_tables/GCModelDev/0.0.25"
+    mip_convert_plugin_dir = "path/to/plugin/dir"
     root_proc_dir = "/path/to/proc/dir/"
     root_data_dir = "/path/to/data/dir/"
     variables_file = "/path/to/variables.txt"
@@ -44,6 +49,7 @@ def test_create_request(monkeypatch):
 
     actual = create_request_file.create_request(
         mip_table_dir,
+        mip_convert_plugin_dir,
         dataset_metadata,
         root_proc_dir,
         root_data_dir,

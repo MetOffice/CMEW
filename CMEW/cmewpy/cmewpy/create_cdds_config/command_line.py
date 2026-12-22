@@ -108,6 +108,14 @@ def parse_args_for_create_request_file(arguments):
         ),
     )
     parser.add_argument(
+        "--mip_convert_plugin_dir",
+        help=(
+            "The full path to the directory containing the "
+            "`cmew_mappings` directory, "
+            "in turn containing the file `CMEW_plugin.py`."
+        ),
+    )
+    parser.add_argument(
         "--model_runs_yml_fp",
         help=(
             "The full path to the YAML file "
@@ -162,6 +170,7 @@ def main_for_create_request_file(arguments=None):
     print(f"dataset: {args.dataset}"),
     print(f"output_filepath: {args.output_filepath}"),
     print(f"mip_table_dir: {args.mip_table_dir}"),
+    print(f"mip_convert_plugin_dir: {args.mip_convert_plugin_dir}"),
     print(f"model_runs_yml_fp: {args.model_runs_yml_fp}"),
     print(f"root_proc_dir: {args.root_proc_dir}"),
     print(f"root_data_dir: {args.root_data_dir}"),
@@ -172,6 +181,7 @@ def main_for_create_request_file(arguments=None):
         args.dataset,
         args.output_filepath,
         args.mip_table_dir,
+        args.mip_convert_plugin_dir,
         args.model_runs_yml_fp,
         args.root_proc_dir,
         args.root_data_dir,

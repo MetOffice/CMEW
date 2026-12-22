@@ -85,6 +85,7 @@ def list_streams(variables_file):
 
 def create_request(
     mip_table_dir,
+    mip_convert_plugin_dir,
     dataset_metadata,
     root_proc_dir,
     root_data_dir,
@@ -96,10 +97,16 @@ def create_request(
     """
     Return a CDDS request for a dataset.
 
+    The conversion section of the request will be determined
+    by the model configuration selected by the user.
+
     Parameters
     ----------
     mip_table_dir : str
         The path to the MIP table directory to use from CDDS.
+    mip_convert_plugin_dir : str
+        The full path to the directory containing the `cmew_mappings`
+        directory, in turn containing the file `CMEW_plugin.py`.
     dataset_metadata : dict
         The metadata associated with the dataset.
     root_proc_dir : str
@@ -123,7 +130,7 @@ def create_request(
     """
     defaults = request_defaults
 
-    # Create the CDDS request
+    # Create the CDDS request from default values
     request = {}
     request["metadata"] = {
         **defaults["metadata"],
@@ -153,11 +160,28 @@ def create_request(
     }
     request["misc"] = dict(defaults["misc"])
     request["conversion"] = dict(defaults["conversion"])
-    if raw_data_dir_mode == "use_saved":
-        request["conversion"]["skip_extract"] = True
     request["netcdf_global_attributes"] = dict(
         defaults["netcdf_global_attributes"]
     )
+
+    # Check whether data already exists
+    if raw_data_dir_mode == "use_saved":
+        request["conversion"]["skip_extract"] = True
+
+    # Check what type of model the request is for, for variable mappings
+    if dataset_metadata["model_configuration"] in ["GC5", "GC6"]:
+        # Use custom variable mappings for GC5 and GC6
+        mip_convert_plugin = "CMEW"
+        request["conversion"][
+            "mip_convert_external_plugin"
+        ] = "cmew_mappings.CMEW_plugin"
+        request["conversion"][
+            "mip_convert_external_plugin_location"
+        ] = mip_convert_plugin_dir
+    else:
+        # Use standard HadGEM3 mappings for everything else
+        mip_convert_plugin = "HadGEM3"
+    request["conversion"]["mip_convert_plugin"] = mip_convert_plugin
 
     logger.debug("Request config:\n%s", request)
     return request
@@ -188,6 +212,7 @@ def create_request_file(
     dataset,
     output_filepath,
     mip_table_dir,
+    mip_convert_plugin_dir,
     model_runs_yml_fp,
     root_proc_dir,
     root_data_dir,
@@ -207,6 +232,9 @@ def create_request_file(
         request configuration will be written.
     mip_table_dir : str
         The path to the MIP table directory to use from CDDS.
+    mip_convert_plugin_dir : str
+        The full path to the directory containing the `cmew_mappings`
+        directory, in turn containing the file `CMEW_plugin.py`.
     model_runs_yml_fp : str
         The full path to the YAML file containing details of the model runs.
     root_proc_dir : str
@@ -227,6 +255,7 @@ def create_request_file(
     dataset_metadata = all_dataset_metadata[dataset]
     request = create_request(
         mip_table_dir,
+        mip_convert_plugin_dir,
         dataset_metadata,
         root_proc_dir,
         root_data_dir,
