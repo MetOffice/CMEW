@@ -56,6 +56,7 @@
 {%- endif %}
 
 [scheduling]
+    initial cycle point = now
     [[graph]]
         R1 = """
             install_env_file
@@ -104,7 +105,11 @@
             ESMVALTOOL_SITE_CONFIG = data-hpc-${ESMVALTOOL_SITE_DATA_KEY}.yml
             USER_CONFIG_PATH = ${ESMVALTOOL_CONFIG_DIR}/${ESMVALTOOL_USER_CONFIG}
             SITE_CONFIG_PATH = ${ESMVALTOOL_CONFIG_DIR}/${ESMVALTOOL_SITE_CONFIG}
-            OUTPUT_DIR = ${CYLC_WORKFLOW_SHARE_DIR}/outputs
+            {%- if USE_EXTERNAL_OUTPUT_DIR %}
+                OUTPUT_DIR = {{ EXTERNAL_OUTPUT_DIR }}/${CYLC_WORKFLOW_INITIAL_CYCLE_POINT}
+            {%- else %}
+                OUTPUT_DIR = ${CYLC_WORKFLOW_SHARE_DIR}/outputs
+            {%- endif %}
             PYTHONPATH_PREPEND = ${ESMVALTOOL_DIR}
             SHARE_DATA_CDDS = ${CYLC_WORKFLOW_SHARE_DIR}/data/cdds
             ROOT_PROC_DIR = ${SHARE_DATA_CDDS}/proc
