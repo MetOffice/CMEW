@@ -85,6 +85,7 @@ def list_streams(variables_file):
 
 def create_request(
     mip_table_dir,
+    mip_convert_plugin_dir,
     dataset_metadata,
     root_proc_dir,
     root_data_dir,
@@ -100,6 +101,9 @@ def create_request(
     ----------
     mip_table_dir : str
         The path to the MIP table directory to use from CDDS.
+    mip_convert_plugin_dir : str
+        The full path to the directory containing the `cmew_mappings`
+        directory, in turn containing the file `CMEW_plugin.py`.
     dataset_metadata : dict
         The metadata associated with the dataset.
     root_proc_dir : str
@@ -170,7 +174,7 @@ def create_request(
         ] = "cmew_mappings.CMEW_plugin"
         request["conversion"][
             "mip_convert_external_plugin_location"
-        ] = f"{os.environ["CYLC_WORKFLOW_RUN_DIR"]}/cmewpy/cmewpy"
+        ] = mip_convert_plugin_dir
     else:
         # Use standard HadGEM3 mappings for everything else
         mip_convert_plugin = "HadGEM3"
@@ -205,6 +209,7 @@ def create_request_file(
     dataset,
     output_filepath,
     mip_table_dir,
+    mip_convert_plugin_dir,
     model_runs_yml_fp,
     root_proc_dir,
     root_data_dir,
@@ -224,6 +229,9 @@ def create_request_file(
         request configuration will be written.
     mip_table_dir : str
         The path to the MIP table directory to use from CDDS.
+    mip_convert_plugin_dir : str
+        The full path to the directory containing the `cmew_mappings`
+        directory, in turn containing the file `CMEW_plugin.py`.
     model_runs_yml_fp : str
         The full path to the YAML file containing details of the model runs.
     root_proc_dir : str
@@ -244,6 +252,7 @@ def create_request_file(
     dataset_metadata = all_dataset_metadata[dataset]
     request = create_request(
         mip_table_dir,
+        mip_convert_plugin_dir,
         dataset_metadata,
         root_proc_dir,
         root_data_dir,
