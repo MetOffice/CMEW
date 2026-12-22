@@ -20,6 +20,8 @@ def test_create_request(monkeypatch):
     calendar = "gregorian"
     experiment_id = "amip"
     institute = "MOHC"
+    model_configuration = "GC3"
+    resolution = "low"
     model_id = "HadGEM3-GC5E-LL"
     variant_label = "r1i1p1f1"
     suite_id = "u-cw673"
@@ -29,6 +31,8 @@ def test_create_request(monkeypatch):
         "calendar": calendar,
         "experiment_id": experiment_id,
         "institute": institute,
+        "model_configuration": model_configuration,
+        "resolution": resolution,
         "model_id": model_id,
         "variant_label": variant_label,
         "suite_id": suite_id,

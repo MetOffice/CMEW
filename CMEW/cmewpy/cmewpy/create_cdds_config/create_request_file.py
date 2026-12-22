@@ -123,7 +123,7 @@ def create_request(
     """
     defaults = request_defaults
 
-    # Create the CDDS request
+    # Create the CDDS request from default values
     request = {}
     request["metadata"] = {
         **defaults["metadata"],
@@ -152,17 +152,16 @@ def create_request(
         "variable_list_file": variables_file,
     }
     request["misc"] = dict(defaults["misc"])
-
-    if raw_data_dir_mode == "use_saved":
-        request["conversion"]["skip_extract"] = True
+    request["conversion"] = dict(defaults["conversion"])
     request["netcdf_global_attributes"] = dict(
         defaults["netcdf_global_attributes"]
     )
 
-    request["conversion"] = {
-        **defaults["conversion"],
-    }
-    # Check what type of model the request is for
+    # Check whether data already exists
+    if raw_data_dir_mode == "use_saved":
+        request["conversion"]["skip_extract"] = True
+
+    # Check what type of model the request is for, for variable mappings
     if dataset_metadata["model_configuration"] in ["GC5", "GC6"]:
         # Use custom variable mappings for GC5 and GC6
         mip_convert_plugin = "CMEW"
