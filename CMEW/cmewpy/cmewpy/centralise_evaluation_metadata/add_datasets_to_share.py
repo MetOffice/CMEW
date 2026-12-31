@@ -277,30 +277,6 @@ def use_facet_as_key(data, key_facet):
     return new_dict
 
 
-def find_reference_suite_id(rose_suite_fp):
-    """Return the suite ID configured as the reference model run."""
-    section = "[namelist:model_runs(reference)]"
-    in_reference_section = False
-
-    with open(rose_suite_fp, "r") as file_handle:
-        for line in file_handle:
-            stripped = line.strip()
-
-            if stripped == section:
-                in_reference_section = True
-                continue
-
-            if in_reference_section and stripped.startswith("["):
-                break
-
-            if in_reference_section and stripped.startswith("suite_id="):
-                return stripped.split("=", 1)[1].strip().replace('"', "")
-
-    raise ValueError(
-        "Could not find suite_id in " "[namelist:model_runs(reference)]"
-    )
-
-
 def add_reference_key(dataset_dict, ref_dataset):
     """Mark the configured reference run as the benchmark dataset."""
     if ref_dataset not in dataset_dict:
@@ -376,7 +352,7 @@ def add_datasets_to_share(
     start_year,
     number_of_years,
     institute,
-    rose_suite_fp,
+    ref_suite_id,
 ):
     """
     Copy the datasets defined in namelist files into YAML files.
@@ -393,6 +369,8 @@ def add_datasets_to_share(
         The number of years to extract for each dataset.
     institute: str
         The institution ID to add to the datasets.
+    ref_suite_id: str
+        The suite ID of the reference model run.
     """
     # Create the target directory if it doesn't exist
     os.makedirs(target_dir, exist_ok=True)
@@ -428,10 +406,10 @@ def add_datasets_to_share(
             # Reformat list as a dictionary, keyed by suite ID
             dict_to_write = use_facet_as_key(datasets, "suite_id")
 
-            # Mark the Rose-configured reference run.
-            ref_dataset = find_reference_suite_id(rose_suite_fp)
-            logger.info("Reference dataset: %s", ref_dataset)
-            add_reference_key(dict_to_write, ref_dataset)
+            # Mark the Rose-configured reference run, if provided.
+            if ref_suite_id:
+                logger.info("Reference dataset: %s", ref_suite_id)
+                add_reference_key(dict_to_write, ref_suite_id)
 
             # Write to file
             logger.info("Writing model runs YAML")

@@ -197,6 +197,7 @@
         inherit = MODEL_RUNS
         [[[environment]]]
             ROSE_TASK_APP = centralise_evaluation_metadata
+            REF_SUITE_ID = "{{ datasets_metadata.get('model_reference', {}).get('suite_id', '') }}"
 
     [[checkout_esmvaltool]]
         [[[environment]]]
