@@ -22,6 +22,17 @@
         [[[environment]]]
             UCX_TLS = tcp,self
 
+    {% set recipe_time_limits = {
+        "radiation_budget": "PT2M"
+    } %}
+
+    {%- for recipe, time_limit in recipe_time_limits.items() %}
+    {%- if recipe in split_areas["esmvaltool"] %}
+    [[run_evaluation_tool<evaluation_tool=esmvaltool><recipe={{ recipe }}>]]
+        execution time limit = {{ time_limit }}
+    {%- endif %}
+    {%- endfor %}
+
     [[run_cdds<dataset>]]
         execution time limit = PT1H
 {%- endif %}
