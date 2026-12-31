@@ -45,6 +45,10 @@ def parse_args_for_add_datasets_to_share(arguments):
     parser.add_argument(
         "--institute", help="The institution ID to add to the datasets."
     )
+    parser.add_argument(
+        "--ref_suite_id",
+        help="The suite ID of the reference model run.",
+    )
     return parser.parse_args(arguments)
 
 
@@ -67,10 +71,12 @@ def main_for_add_datasets_to_share(arguments=None):
     print(f"Start year: {args.start_year}")
     print(f"Number of years: {args.number_of_years}")
     print(f"Institution ID: {args.institute}")
+    print(f"Reference suite ID: {args.ref_suite_id}")
     add_datasets_to_share(
         args.source_dir,
         args.target_dir,
         args.start_year,
         args.number_of_years,
         args.institute,
+        args.ref_suite_id,
     )

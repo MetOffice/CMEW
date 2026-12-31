@@ -10,6 +10,7 @@ This application reads the namelist files,
 converts the contents to a dictionary of datasets and their facets,
 then writes those dictionaries to YAML files in the share directory.
 """
+
 import os
 import yaml
 import sys
@@ -276,6 +277,16 @@ def use_facet_as_key(data, key_facet):
     return new_dict
 
 
+def add_reference_key(dataset_dict, ref_dataset):
+    """Mark the configured reference run as the benchmark dataset."""
+    if ref_dataset not in dataset_dict:
+        raise ValueError(
+            f"Reference dataset {ref_dataset!r} was not found in model runs"
+        )
+
+    dataset_dict[ref_dataset]["benchmark_dataset"] = True
+
+
 def process_naml_content(
     naml_content, start_year, number_of_years, institute, project=None
 ):
@@ -341,6 +352,7 @@ def add_datasets_to_share(
     start_year,
     number_of_years,
     institute,
+    ref_suite_id,
 ):
     """
     Copy the datasets defined in namelist files into YAML files.
@@ -357,6 +369,8 @@ def add_datasets_to_share(
         The number of years to extract for each dataset.
     institute: str
         The institution ID to add to the datasets.
+    ref_suite_id: str
+        The suite ID of the reference model run.
     """
     # Create the target directory if it doesn't exist
     os.makedirs(target_dir, exist_ok=True)
@@ -391,6 +405,11 @@ def add_datasets_to_share(
 
             # Reformat list as a dictionary, keyed by suite ID
             dict_to_write = use_facet_as_key(datasets, "suite_id")
+
+            # Mark the Rose-configured reference run, if provided.
+            if ref_suite_id:
+                logger.info("Reference dataset: %s", ref_suite_id)
+                add_reference_key(dict_to_write, ref_suite_id)
 
             # Write to file
             logger.info("Writing model runs YAML")
